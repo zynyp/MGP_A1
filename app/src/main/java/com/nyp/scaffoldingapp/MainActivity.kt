@@ -13,6 +13,8 @@ import androidx.compose.ui.res.painterResource
 import com.nyp.scaffoldingapp.ui.pages.*
 import com.nyp.scaffoldingapp.ui.theme.ScaffoldingTheme
 
+import practice.wk03.MockScreen
+
 /**
  * The four bottom tabs. An enum keeps the list in one place — add a tab here
  * and the navigation bar updates itself.
@@ -70,7 +72,7 @@ fun AppScaffold() {
                 Tab.PAGE1 -> Page1()
                 Tab.PAGE2 -> Page2()
                 Tab.PAGE3 -> Page3()
-                Tab.PAGE4 -> Page4()
+                Tab.PAGE4 -> MockScreen()
             }
         }
     }
