@@ -22,5 +22,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "scaffolding-app"
+rootProject.name = "CSGO Case Opening Simulator"
 include(":app")
+ 
