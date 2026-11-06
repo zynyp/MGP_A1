@@ -8,6 +8,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 
+import android.content.SharedPreferences
+
 import androidx.compose.material3.MaterialTheme
 
 import androidx.activity.SystemBarStyle
@@ -30,7 +32,7 @@ class ActivityMain : ComponentActivity() {
 
         setContent {
             MaterialTheme {
-                AppMain()
+                AppMain(getSharedPreferences("app", MODE_PRIVATE))
             }
         }
     }
