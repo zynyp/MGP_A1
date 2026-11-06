@@ -27,10 +27,11 @@ fun NavBar(controller: NavController) {
                 routeCurrent == route,
                 onClick = {
                     controller.navigate(route) {
+                        // preserves any state when they click the back button (<)
                         popUpTo(controller.graph.findStartDestination().id) { saveState = true }
                         restoreState = true
 
-                        launchSingleTop = true
+                        launchSingleTop = true // checks whether the clicked tab is already the selected one
                     }
                 }
             )
