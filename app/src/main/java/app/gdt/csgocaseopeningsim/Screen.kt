@@ -19,5 +19,10 @@ sealed interface Screen {
     data object   Inventory: Screen{ override val label = "Inventory"  ; override val icon = Icons.Default.Inventory   }
     data object Leaderboard: Screen{ override val label = "Leaderboard"; override val icon = Icons.Default.Leaderboard }
 
-    companion object { val screens = listOf(Home, Tokens, Inventory, Leaderboard) }
+    companion object {
+        val screens = listOf(Home, Tokens, Inventory, Leaderboard)
+
+        private val route2Screen = screens.associateBy { it.route }
+        fun route2Screen(route: String?) = if (route == null) Home else route2Screen[route] ?: Home
+    }
 }
