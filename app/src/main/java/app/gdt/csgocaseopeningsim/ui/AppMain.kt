@@ -56,7 +56,7 @@ fun AnimatedContentTransitionScope<NavBackStackEntry>.createTransitionEnter(): E
             if (isPrevFromLeft()) AnimatedContentTransitionScope.SlideDirection.Left
             else                  AnimatedContentTransitionScope.SlideDirection.Right,
 
-        animationSpec = tween(400)
+        animationSpec = tween(360)
     )
 }
 
@@ -66,7 +66,7 @@ fun AnimatedContentTransitionScope<NavBackStackEntry>.createTransitionExit(): Ex
             if (isPrevFromLeft()) AnimatedContentTransitionScope.SlideDirection.Left
             else                  AnimatedContentTransitionScope.SlideDirection.Right,
 
-        animationSpec = tween(400)
+        animationSpec = tween(360)
     )
 }
 
