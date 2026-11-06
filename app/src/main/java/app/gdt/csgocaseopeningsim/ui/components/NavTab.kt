@@ -7,8 +7,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.Icon
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBarItemDefaults
+
+import androidx.compose.ui.graphics.Color
 
 import androidx.compose.runtime.Composable
+
 import androidx.compose.ui.unit.sp
 
 import app.gdt.csgocaseopeningsim.Screen
@@ -20,6 +24,17 @@ fun RowScope.NavTab(screen: Screen, selected: Boolean = false, onClick: () -> Un
          icon = { Icon(screen.icon, screen.label) },
 
         selected = selected,
+
+        colors = NavigationBarItemDefaults.colors(
+              selectedTextColor = Color.White,
+              selectedIconColor = Color.White,
+
+            unselectedTextColor = Color.White,
+            unselectedIconColor = Color.White,
+
+            indicatorColor = Color.Black.copy(alpha = 0.24f)
+        ),
+
         onClick = onClick
     )
 }

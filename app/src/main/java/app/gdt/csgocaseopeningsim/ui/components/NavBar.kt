@@ -1,14 +1,17 @@
 package app.gdt.csgocaseopeningsim.ui.components
 
-import androidx.navigation.NavController
-
 import androidx.compose.material3.NavigationBar
 
 import androidx.compose.runtime.Composable
 
+import androidx.navigation.NavController
+
+import androidx.compose.ui.graphics.Color
+
 import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.compose.runtime.getValue
+
+import androidx.navigation.NavGraph.Companion.findStartDestination
 
 import app.gdt.csgocaseopeningsim.Screen
 
@@ -17,7 +20,7 @@ fun NavBar(controller: NavController) {
     val entry by controller.currentBackStackEntryAsState()
     val routeCurrent = entry?.destination?.route
 
-    NavigationBar {
+    NavigationBar(containerColor = Color.Transparent) {
         Screen.screens.forEach { screen ->
             val route = screen.route
 
