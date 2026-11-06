@@ -35,7 +35,7 @@ fun ImageBackground(screen: Screen) {
         painter = painterResource(id),
         contentDescription = "Background",
 
-        contentScale = ContentScale.FillBounds,
+        contentScale = ContentScale.Crop,
 
         colorFilter = ColorFilter.tint(Color.Black.copy(alpha = 0.18f), blendMode = BlendMode.Darken)
     )
