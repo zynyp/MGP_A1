@@ -9,7 +9,12 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.GridCells
 
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+
 import androidx.compose.material3.MaterialTheme
+
+import androidx.compose.runtime.getValue
 
 import androidx.compose.runtime.Composable
 
@@ -24,10 +29,26 @@ import androidx.compose.ui.graphics.Color
 
 import androidx.compose.ui.unit.dp
 
+import app.gdt.csgocaseopeningsim.models.ModelTest
+
 @Composable
 fun ScreenInventory() {
+    val model: ModelTest = viewModel()
+    val modelState by model.state.collectAsStateWithLifecycle()
+
     Column(Modifier.fillMaxSize()) {
         Text("Inventory", style = MaterialTheme.typography.headlineLarge, color = Color.White)
+
+        when (val state = modelState) {
+            is ModelTest.State.Loading -> Text("Loading...", style = MaterialTheme.typography.bodyLarge, color = Color.White)
+
+            is ModelTest.State.Success -> {
+                Text(model.accounts[0].id.toString(), style = MaterialTheme.typography.bodyLarge, color = Color.White)
+                Text(model.skins   .toString(), style = MaterialTheme.typography.bodyLarge, color = Color.White)
+            }
+
+            is ModelTest.State.Failure -> Text("Failed! - ${state.msg}", style = MaterialTheme.typography.bodyLarge, color = Color.White)
+        }
 
         LazyVerticalGrid(GridCells.Fixed(4)) {
             items(500) {
@@ -39,7 +60,7 @@ fun ScreenInventory() {
 
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("${it + 1}", color = Color.White)
+                    Text("${it + 1}", style = MaterialTheme.typography.bodyLarge, color = Color.White)
                 }
             }
         }
