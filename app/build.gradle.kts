@@ -53,4 +53,8 @@ dependencies {
     implementation(libs.androidx.compose.material.icons.extended)
 
     implementation(libs.androidx.appcompat)
+
+    implementation(libs.ui.tooling.preview)
+
+    debugImplementation(libs.ui.tooling)
 }
