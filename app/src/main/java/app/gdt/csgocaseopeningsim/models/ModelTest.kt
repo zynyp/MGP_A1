@@ -23,7 +23,7 @@ class ModelTest : ViewModel() {
     init {
         viewModelScope.launch {
             try {
-//                skins = APICSGO.getSkins()
+                skins = APICSGO.getSkins()
                 accounts = APISupabase.getAccounts()
 
                 _state.value = State.Success

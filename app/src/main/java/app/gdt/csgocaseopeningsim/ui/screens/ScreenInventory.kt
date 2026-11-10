@@ -43,8 +43,8 @@ fun ScreenInventory() {
             is ModelTest.State.Loading -> Text("Loading...", style = MaterialTheme.typography.bodyLarge, color = Color.White)
 
             is ModelTest.State.Success -> {
-                Text(model.accounts[0].id.toString(), style = MaterialTheme.typography.bodyLarge, color = Color.White)
-                Text(model.skins   .toString(), style = MaterialTheme.typography.bodyLarge, color = Color.White)
+                Text(model.accounts.toString(), style = MaterialTheme.typography.bodyLarge, color = Color.White)
+                Text(model.skins   .toString().slice(0..100), style = MaterialTheme.typography.bodyLarge, color = Color.White)
             }
 
             is ModelTest.State.Failure -> Text("Failed! - ${state.msg}", style = MaterialTheme.typography.bodyLarge, color = Color.White)
