@@ -22,13 +22,17 @@ class ModelTest : ViewModel() {
 
     init {
         viewModelScope.launch {
-            try {
-                skins = APICSGO.getSkins()
-                accounts = APISupabase.getAccounts()
-
-                _state.value = State.Success
-            } catch (e: Exception) { _state.value = State.Failure(e.message) }
+            load()
         }
+    }
+
+    suspend fun load() {
+        try {
+            skins = APICSGO.getSkins()
+            accounts = APISupabase.getAccounts()
+
+            _state.value = State.Success
+        } catch (e: Exception) { _state.value = State.Failure(e.message) }
     }
 
     sealed interface State {

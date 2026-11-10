@@ -2,6 +2,7 @@ package app.gdt.csgocaseopeningsim.ui.screens
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
+import androidx.compose.material3.Button
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
@@ -11,6 +12,8 @@ import androidx.compose.foundation.lazy.grid.GridCells
 
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+
+import androidx.compose.runtime.rememberCoroutineScope
 
 import androidx.compose.material3.MaterialTheme
 
@@ -30,11 +33,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 import app.gdt.csgocaseopeningsim.models.ModelTest
+import kotlinx.coroutines.launch
 
 @Composable
 fun ScreenInventory() {
     val model: ModelTest = viewModel()
     val modelState by model.state.collectAsStateWithLifecycle()
+
+    val scopeReload = rememberCoroutineScope()
 
     Column(Modifier.fillMaxSize()) {
         Text("Inventory", style = MaterialTheme.typography.headlineLarge, color = Color.White)
@@ -47,7 +53,10 @@ fun ScreenInventory() {
                 Text(model.skins   .toString().slice(0..100), style = MaterialTheme.typography.bodyLarge, color = Color.White)
             }
 
-            is ModelTest.State.Failure -> Text("Failed! - ${state.msg}", style = MaterialTheme.typography.bodyLarge, color = Color.White)
+            is ModelTest.State.Failure -> {
+                Text("Failed! - ${state.msg}", style = MaterialTheme.typography.bodyLarge, color = Color.White)
+                Button({ scopeReload.launch { model.load() } }) { Text("Reload") }
+            }
         }
 
         LazyVerticalGrid(GridCells.Fixed(4)) {
