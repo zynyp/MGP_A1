@@ -9,14 +9,6 @@ import androidx.compose.foundation.layout.Spacer
 
 import androidx.compose.material3.MaterialTheme
 
-import android.content.SharedPreferences
-import androidx.core.content.edit
-
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-
 import androidx.compose.runtime.Composable
 
 import androidx.compose.ui.Modifier
@@ -30,24 +22,25 @@ import androidx.compose.ui.graphics.Color
 
 import androidx.compose.ui.unit.dp
 
-@Composable
-fun ScreenHome(prefs: SharedPreferences?) {
-    var count by remember { mutableIntStateOf(prefs?.getInt("count", 0) ?: 0) }
+import app.gdt.csgocaseopeningsim.managers.ManagerPreferences
+typealias MP = ManagerPreferences
 
+@Composable
+fun ScreenHome() {
     Column(
         Modifier.fillMaxSize(),
 
         verticalArrangement = Arrangement.Center,
         horizontalAlignment =   Alignment.CenterHorizontally
     ) {
-        Text(  "Home Screen", style = MaterialTheme.typography.headlineLarge, color = Color.White)
+        Text("Home Screen", style = MaterialTheme.typography.headlineLarge, color = Color.White)
 
         Spacer(Modifier.height(28.dp))
 
-        Text("Count: $count", style = MaterialTheme.typography.bodyLarge    , color = Color.White)
+        Text("Count: ${MP.count}", style = MaterialTheme.typography.bodyLarge, color = Color.White)
 
-        Button({ count++; prefs?.edit { putInt("count", count) } }) { Text("Click me") }
+        Button({ MP.count++; }) { Text("Click me") }
         Spacer(Modifier.height(6.dp))
-        Button({ count = 0; prefs?.edit { putInt("count", count) } }) { Text("Reset") }
+        Button({ MP.count = 0; }) { Text("Reset") }
     }
 }
