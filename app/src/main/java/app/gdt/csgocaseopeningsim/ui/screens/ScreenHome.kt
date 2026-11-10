@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.material3.Button
 
+import androidx.compose.foundation.layout.Spacer
+
 import androidx.compose.material3.MaterialTheme
 
 import android.content.SharedPreferences
@@ -21,9 +23,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.fillMaxSize
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.height
 import androidx.compose.ui.Alignment
 
 import androidx.compose.ui.graphics.Color
+
+import androidx.compose.ui.unit.dp
 
 @Composable
 fun ScreenHome(prefs: SharedPreferences?) {
@@ -37,7 +42,12 @@ fun ScreenHome(prefs: SharedPreferences?) {
     ) {
         Text(  "Home Screen", style = MaterialTheme.typography.headlineLarge, color = Color.White)
 
+        Spacer(Modifier.height(28.dp))
+
         Text("Count: $count", style = MaterialTheme.typography.bodyLarge    , color = Color.White)
+
         Button({ count++; prefs?.edit { putInt("count", count) } }) { Text("Click me") }
+        Spacer(Modifier.height(6.dp))
+        Button({ count = 0; prefs?.edit { putInt("count", count) } }) { Text("Reset") }
     }
 }
