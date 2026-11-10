@@ -30,8 +30,8 @@ import androidx.compose.animation.core.tween
 import app.gdt.csgocaseopeningsim.ui.components.NavBar
 import app.gdt.csgocaseopeningsim.ui.components.ImageBackground
 
-import app.gdt.csgocaseopeningsim.Screen
 import app.gdt.csgocaseopeningsim.ui.screens.*
+import app.gdt.csgocaseopeningsim.utils.Screen
 
 @Composable
 fun AppMain() {

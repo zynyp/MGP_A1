@@ -18,7 +18,7 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.unit.dp
 
 import app.gdt.csgocaseopeningsim.R
-import app.gdt.csgocaseopeningsim.Screen
+import app.gdt.csgocaseopeningsim.utils.Screen
 
 @Composable
 fun ImageBackground(screen: Screen) {
