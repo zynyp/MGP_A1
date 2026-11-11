@@ -22,8 +22,7 @@ import androidx.compose.ui.graphics.Color
 
 import androidx.compose.ui.unit.dp
 
-import app.gdt.csgocaseopeningsim.managers.ManagerPreferences
-typealias MP = ManagerPreferences
+import app.gdt.csgocaseopeningsim.managers.MP
 
 @Composable
 fun ScreenHome() {

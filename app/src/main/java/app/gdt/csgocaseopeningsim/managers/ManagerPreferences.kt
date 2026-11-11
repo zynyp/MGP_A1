@@ -24,3 +24,5 @@ object ManagerPreferences {
         _count.intValue = prefs.getInt(KEY_COUNT, 0)
     }
 }
+
+typealias MP = ManagerPreferences

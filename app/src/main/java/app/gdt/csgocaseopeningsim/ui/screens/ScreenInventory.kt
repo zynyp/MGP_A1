@@ -10,12 +10,13 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.GridCells
 
+import androidx.compose.material3.MaterialTheme
+
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 import androidx.compose.runtime.rememberCoroutineScope
-
-import androidx.compose.material3.MaterialTheme
+import kotlinx.coroutines.launch
 
 import androidx.compose.runtime.getValue
 
@@ -33,7 +34,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 import app.gdt.csgocaseopeningsim.models.ModelTest
-import kotlinx.coroutines.launch
 
 @Composable
 fun ScreenInventory() {

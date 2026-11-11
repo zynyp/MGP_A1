@@ -1,42 +1,30 @@
 package app.gdt.csgocaseopeningsim.apis
 
-import java.net.URL
-import java.net.HttpURLConnection
-
-import java.io.IOException
-
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import java.net.URI
 
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
+
+import app.gdt.csgocaseopeningsim.managers.MN
+import app.gdt.csgocaseopeningsim.managers.MNResult
+import app.gdt.csgocaseopeningsim.utils.addQueryParameters
 
 object APISupabase {
-    private const val ENDPOINT_ROOT: String = "https://cotulsixkekbaibpsjgb.supabase.co/rest/v1"
+    private val ENDPOINT_ROOT = URI("https://cotulsixkekbaibpsjgb.supabase.co/rest/v1/")
 
-    private const val PATH_ACCOUNTS: String = "accounts"
+    private val URL_ACCOUNTS = ENDPOINT_ROOT.resolve("accounts")
 
     private const val API_KEY: String = "sb_publishable__HHjJJG8gzoTPbrUk6r2Qw_l1qgUJIt"
     private const val PROP_API_KEY: String = "apikey"
 
-    private const val MS_TIMEOUT: Int = 10_000
+    suspend fun getAccounts(): MNResult<List<Account>> {
+        println(URL_ACCOUNTS.addQueryParameters("select" to "id,username"))
 
-    suspend fun getAccounts(): List<Account> = withContext(Dispatchers.IO) {
-        val connection =
-            (URL("$ENDPOINT_ROOT/$PATH_ACCOUNTS?select=id,username").openConnection() as HttpURLConnection)
-                .apply {
-                    requestMethod = "GET"
-
-                    connectTimeout = MS_TIMEOUT
-                       readTimeout = MS_TIMEOUT
-
-                    setRequestProperty(PROP_API_KEY, API_KEY)
-                }
-
-        try {
-            if (connection.responseCode == HttpURLConnection.HTTP_OK) connection.getInputStream().bufferedReader().use { Json.decodeFromString<List<Account>>(it.readText()) }
-            else throw IOException("error code ${connection.responseCode}")
-        } finally { connection.disconnect() }
+        return MN.fetchJSON<List<Account>>(
+            URL_ACCOUNTS.addQueryParameters("select" to "id,username"),
+            headers = listOf(
+                PROP_API_KEY to API_KEY
+            )
+        )
     }
 
     @Serializable
