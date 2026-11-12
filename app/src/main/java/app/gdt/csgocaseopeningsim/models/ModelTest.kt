@@ -33,22 +33,22 @@ class ModelTest : ViewModel() {
         _state.value = State.Loading
 
         when (val res = APICSGO.getSkins()) {
-            is MNSuccess -> { skins = res.data; }
-            is MNError -> _state.value = State.Failure(res.err)
+            is MNSuccess -> skins = res.data
+            is MNError -> { _state.value = State.Failure(res); return }
         }
 
         when (val res = APISupabase.getAccounts()) {
             is MNSuccess -> { accounts = res.data; }
-            is MNError -> _state.value = State.Failure(if (_state.value is State.Failure) "${(_state.value as State.Failure).msg}, ${res.err}" else res.err)
+            is MNError -> { _state.value = State.Failure(res); return }
         }
 
         if (_state.value is State.Loading) _state.value = State.Success
     }
 
     sealed interface State {
-        object Loading: State
-
         object Success: State
-        data class Failure(val msg: String?): State
+        data class Failure(val res: MNError): State
+
+        object Loading: State
     }
 }

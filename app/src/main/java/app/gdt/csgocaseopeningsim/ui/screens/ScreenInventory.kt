@@ -54,7 +54,7 @@ fun ScreenInventory() {
             }
 
             is ModelTest.State.Failure -> {
-                Text("Failed! - ${state.msg}", style = MaterialTheme.typography.bodyLarge, color = Color.White)
+                Text("Failed! (${state.res.javaClass.simpleName}) - ${state.res.err}", style = MaterialTheme.typography.bodyLarge, color = Color.White)
                 Button({ scopeReload.launch { model.load() } }) { Text("Reload") }
             }
         }
