@@ -54,6 +54,13 @@ fun ScreenHome() {
         Text("Count: ${MP.count}", style = MaterialTheme.typography.bodyLarge, color = Color.White)
 
         Button({ MP.count++; }) { Text("Click me") }
+
+        Row (verticalAlignment = Alignment.CenterVertically, modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp)) {
+            Text("open", style = MaterialTheme.typography.titleMedium)
+        }
+
         Spacer(Modifier.height(6.dp))
         Button({ MP.count = 0; }) { Text("Reset") }
     }
