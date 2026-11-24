@@ -45,9 +45,7 @@ fun ScreenHome() {
         horizontalAlignment =   Alignment.CenterHorizontally
     ) {
         Text("Home Screen", style = MaterialTheme.typography.headlineLarge, color = Color.White)
-        Random(128909);
-
-        Text(  "Home Screen", style = MaterialTheme.typography.headlineLarge, color = Color.White)
+        Random(128909)
 
         Spacer(Modifier.height(28.dp))
 

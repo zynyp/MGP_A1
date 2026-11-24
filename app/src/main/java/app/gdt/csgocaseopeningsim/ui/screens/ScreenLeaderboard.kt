@@ -36,8 +36,11 @@ fun ScreenLeaderboard() {
     val leaderboard : Map<String, Int> = mapOf(
         Pair("Steve", 1),
         Pair("Steve 1k", 1000),
-        Pair("The Cooler Steve", 100))
-
+        Pair("The Cooler Steve", 100),
+        Pair("Zy", 0),
+        Pair("Matt", 1),
+        Pair("SZ", 8)
+    )
     Column(
         Modifier.fillMaxSize(),
 
@@ -66,11 +69,11 @@ fun ScreenLeaderboard() {
 
             val scores : List<Pair<String, Int>> = leaderboard.toList().sortedByDescending { it.second }
 
-            var ranking = 1
+            var ranking = 0
             items(scores) { item ->
                 BoardRow(
                     mapOf(
-                        BoardColumn.RANKING to (ranking++).toString(),
+                        BoardColumn.RANKING to (++ranking).toString(),
                         BoardColumn.NAME to item.first,
                         BoardColumn.SCORE to item.second.toString()
                     ),
@@ -78,7 +81,14 @@ fun ScreenLeaderboard() {
                     Modifier
                         .fillMaxWidth()
                         .padding(4.dp)
-                        .background(Color(0x55AAAACC), RoundedCornerShape(10.dp))
+                        .background(
+                            if (ranking == 1) Color(0xAAEFBF04) else
+                                if (ranking == 2) Color(0xAAC0C0C0) else
+                                    if (ranking == 3) Color(0xAACD7F32) else
+                                        if (ranking % 2 == 1) Color(0x55D1D1D1)
+                                        else Color(0x55C0C0DD),
+                            RoundedCornerShape(10.dp)
+                        )
                         .padding(8.dp)
                 )
             }
@@ -93,10 +103,7 @@ fun BoardRow(display: Map<BoardColumn, String>, order: List<BoardColumn>, modifi
         var i = 0
         order.forEach { column ->
             var textAlign : TextAlign? = null
-            if (++i == len) {
-                Spacer(Modifier.weight(1f))
-                textAlign = TextAlign.End
-            }
+            if (++i == len) textAlign = TextAlign.End
             Text(
                 display[column] ?: "",
                 style = MaterialTheme.typography.titleMedium,
