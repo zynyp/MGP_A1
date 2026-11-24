@@ -7,8 +7,6 @@ import androidx.compose.material3.Surface
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 
-import android.content.SharedPreferences
-
 import androidx.navigation.compose.rememberNavController
 
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -32,11 +30,11 @@ import androidx.compose.animation.core.tween
 import app.gdt.csgocaseopeningsim.ui.components.NavBar
 import app.gdt.csgocaseopeningsim.ui.components.ImageBackground
 
-import app.gdt.csgocaseopeningsim.Screen
 import app.gdt.csgocaseopeningsim.ui.screens.*
+import app.gdt.csgocaseopeningsim.utils.Screen
 
 @Composable
-fun AppMain(prefs: SharedPreferences?) {
+fun AppMain() {
     val controller = rememberNavController()
 
     val entry by controller.currentBackStackEntryAsState()
@@ -66,10 +64,10 @@ fun AppMain(prefs: SharedPreferences?) {
                 popEnterTransition = { createTransitionEnter() },
                  popExitTransition = { createTransitionExit () }
             ) {
-                composable(Screen.Home       .route) { ScreenHome       (prefs) }
-                composable(Screen.Tokens     .route) { ScreenTokens     (     ) }
-                composable(Screen.Inventory  .route) { ScreenInventory  (     ) }
-                composable(Screen.Leaderboard.route) { ScreenLeaderboard(     ) }
+                composable(Screen.Home       .route) { ScreenHome       () }
+                composable(Screen.Tokens     .route) { ScreenTokens     () }
+                composable(Screen.Inventory  .route) { ScreenInventory  () }
+                composable(Screen.Leaderboard.route) { ScreenLeaderboard() }
             }
         }
     }

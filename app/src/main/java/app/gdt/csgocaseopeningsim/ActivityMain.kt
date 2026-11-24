@@ -8,14 +8,13 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 
-import android.content.SharedPreferences
-
 import androidx.compose.material3.MaterialTheme
-
 import androidx.activity.SystemBarStyle
+
 import android.graphics.Color
 
 import app.gdt.csgocaseopeningsim.ui.AppMain
+import app.gdt.csgocaseopeningsim.managers.ManagerPreferences
 
 class ActivityMain : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -30,9 +29,11 @@ class ActivityMain : ComponentActivity() {
 
         if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
 
+        ManagerPreferences.init(getSharedPreferences("app", MODE_PRIVATE))
+
         setContent {
             MaterialTheme {
-                AppMain(getSharedPreferences("app", MODE_PRIVATE))
+                AppMain()
             }
         }
     }

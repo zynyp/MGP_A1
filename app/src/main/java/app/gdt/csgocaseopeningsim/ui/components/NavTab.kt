@@ -15,7 +15,7 @@ import androidx.compose.runtime.Composable
 
 import androidx.compose.ui.unit.sp
 
-import app.gdt.csgocaseopeningsim.Screen
+import app.gdt.csgocaseopeningsim.utils.Screen
 
 @Composable
 fun RowScope.NavTab(screen: Screen, selected: Boolean = false, onClick: () -> Unit = {}) {

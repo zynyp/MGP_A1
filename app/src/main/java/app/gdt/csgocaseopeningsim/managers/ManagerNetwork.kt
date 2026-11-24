@@ -1,0 +1,107 @@
+package app.gdt.csgocaseopeningsim.managers
+
+import java.net.HttpURLConnection
+import java.net.URI
+
+import java.net.MalformedURLException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
+
+import java.net.ConnectException
+
+import java.io.IOException
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+import kotlinx.serialization.json.Json
+
+import kotlinx.serialization.SerializationException
+
+object ManagerNetwork {
+    private const val MS_TIMEOUT: Int = 6_000
+
+    sealed interface Result<out T> {
+        data class Success<T>(val data: T): Result<T>
+
+        sealed interface Error : Result<Nothing> {
+            val err: String
+
+            sealed interface HTTP: Error {
+                data class Generic(override val err: String): Error
+
+                data class NotFound(override val err: String): Error
+                data class Forbidden(override val err: String): Error
+            }
+
+            data class InvalidURL(override val err: String): Error
+
+            data class Timeout(override val err: String): Error
+            data class NoInternet(override val err: String): Error
+
+            data class ConnectionFailed(override val err: String): Error
+
+            data class JSONGeneric(override val err: String): Error
+
+            data class Unknown(override val err: String) : Error
+        }
+    }
+
+    suspend fun fetchText(url: URI, method: String = "GET", headers: List<Pair<String, String>> = emptyList()): Result<String> = withContext(Dispatchers.IO) {
+        var connection: HttpURLConnection? = null
+
+        try {
+            connection = url.toURL().openConnection() as HttpURLConnection
+            connection.apply {
+                requestMethod = method
+
+                connectTimeout = MS_TIMEOUT
+                readTimeout = MS_TIMEOUT
+
+                for ((k, v) in headers) setRequestProperty(k, v)
+            }
+
+            when (val code = connection.responseCode) {
+                in 200..299 -> Result.Success(connection.getInputStream().bufferedReader().use { it.readText() })
+
+                401, 403 -> Result.Error.HTTP.Forbidden("HTTP Code $code: ${connection.responseMessage}")
+                404, 410 -> Result.Error.HTTP. NotFound("HTTP Code $code: ${connection.responseMessage}")
+
+                else -> Result.Error.HTTP.Generic("HTTP Code $code: ${connection.responseMessage}")
+            }
+        }
+
+        catch (e: IOException) { exception2Result(e) }
+        finally { connection?.disconnect() }
+    }
+
+    suspend inline fun<reified T> fetchJSON(url: URI, method: String = "GET", headers: List<Pair<String, String>> = emptyList()): Result<T> {
+        return (
+            when (val res = fetchText(url, method, headers)) {
+                is Result.Success ->
+                    try { Result.Success(Json.decodeFromString<T>(res.data)) }
+                    catch (e: SerializationException) { Result.Error.JSONGeneric(e.message ?: "JSON deserialization failed") }
+
+                is Result.Error -> res
+            }
+        )
+    }
+
+    private fun exception2Result(e: IOException): Result.Error {
+        return when (e) {
+            is  MalformedURLException -> Result.Error.      InvalidURL(e.message ?: "URL is invalid and malformed"        )
+            is SocketTimeoutException -> Result.Error.         Timeout(e.message ?: "The request took too long to resolve")
+            is   UnknownHostException -> Result.Error.      NoInternet(e.message ?: "No internet connection is available" )
+            is       ConnectException -> Result.Error.ConnectionFailed(e.message ?: "Unable to connect to the server"     )
+
+            else -> Result.Error.Unknown(e.message ?: "Unknown error has occurred")
+        }
+    }
+}
+
+typealias MN = ManagerNetwork
+
+typealias MNResult<T> = ManagerNetwork.Result<T>
+
+typealias MNSuccess<T> = ManagerNetwork.Result.Success<T>
+typealias MNError = ManagerNetwork.Result.Error

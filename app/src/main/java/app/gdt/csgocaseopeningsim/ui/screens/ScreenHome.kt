@@ -34,35 +34,27 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import kotlin.random.Random
 
-@Composable
-fun ScreenHome(prefs: SharedPreferences?) {
-    var count by remember { mutableIntStateOf(prefs?.getInt("count", 0) ?: 0) }
+import app.gdt.csgocaseopeningsim.managers.MP
 
+@Composable
+fun ScreenHome() {
     Column(
         Modifier.fillMaxSize(),
 
         verticalArrangement = Arrangement.Center,
         horizontalAlignment =   Alignment.CenterHorizontally
     ) {
+        Text("Home Screen", style = MaterialTheme.typography.headlineLarge, color = Color.White)
         Random(128909);
 
         Text(  "Home Screen", style = MaterialTheme.typography.headlineLarge, color = Color.White)
 
         Spacer(Modifier.height(28.dp))
 
-        Text("Count: $count", style = MaterialTheme.typography.bodyLarge    , color = Color.White)
+        Text("Count: ${MP.count}", style = MaterialTheme.typography.bodyLarge, color = Color.White)
 
-        Button({ count++; prefs?.edit { putInt("count", count) } }) { Text("Click me") }
-
+        Button({ MP.count++; }) { Text("Click me") }
         Spacer(Modifier.height(6.dp))
-
-        Row (verticalAlignment = Alignment.CenterVertically, modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp)) {
-            Text("open", style = MaterialTheme.typography.titleMedium)
-
-        }
-
-        Button({ count = 0; prefs?.edit { putInt("count", count) } }) { Text("Reset") }
+        Button({ MP.count = 0; }) { Text("Reset") }
     }
 }

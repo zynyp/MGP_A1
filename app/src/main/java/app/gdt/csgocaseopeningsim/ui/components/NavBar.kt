@@ -3,6 +3,7 @@ package app.gdt.csgocaseopeningsim.ui.components
 import androidx.compose.material3.NavigationBar
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
 
 import androidx.navigation.NavController
 
@@ -12,8 +13,9 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.compose.runtime.getValue
 
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.rememberNavController
 
-import app.gdt.csgocaseopeningsim.Screen
+import app.gdt.csgocaseopeningsim.utils.Screen
 
 @Composable
 fun NavBar(controller: NavController) {
@@ -40,4 +42,10 @@ fun NavBar(controller: NavController) {
             )
         }
     }
+}
+
+@Preview
+@Composable
+fun NavBarPreview() {
+    NavBar(rememberNavController())
 }

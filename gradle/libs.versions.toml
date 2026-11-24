@@ -12,6 +12,12 @@ androidx-compose-material-icons-extended = "1.7.8"
 
 androidx-appcompat = "1.8.0"
 
+serialization = "2.4.21"
+serialization-json = "1.12.0"
+
+ui-tooling = "1.12.2"
+ui-tooling-preview = "1.12.2"
+
 #noinspection AndroidGradlePluginVersion
 android-application = "9.4.1"
 kotlin-compose = "2.4.21"
@@ -30,6 +36,13 @@ androidx-compose-material-icons-extended = { group = "androidx.compose.material"
 
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "androidx-appcompat" }
 
+serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "serialization-json" }
+
+ui-tooling = { group = "org.jetbrains.compose.ui", name = "ui-tooling", version.ref = "ui-tooling" }
+ui-tooling-preview = { group = "org.jetbrains.compose.ui", name = "ui-tooling-preview", version.ref = "ui-tooling-preview" }
+
 [plugins]
 android-application = { id = "com.android.application", version.ref = "android-application" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin-compose" }
+
+serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "serialization" }

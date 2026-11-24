@@ -1,6 +1,8 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+
+    alias(libs.plugins.serialization)
 }
 
 android {
@@ -53,4 +55,10 @@ dependencies {
     implementation(libs.androidx.compose.material.icons.extended)
 
     implementation(libs.androidx.appcompat)
+
+    implementation(libs.serialization.json)
+
+    implementation(libs.ui.tooling.preview)
+
+    debugImplementation(libs.ui.tooling)
 }

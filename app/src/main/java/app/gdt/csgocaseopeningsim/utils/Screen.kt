@@ -1,4 +1,4 @@
-package app.gdt.csgocaseopeningsim
+package app.gdt.csgocaseopeningsim.utils
 
 import androidx.compose.ui.graphics.vector.ImageVector
 
