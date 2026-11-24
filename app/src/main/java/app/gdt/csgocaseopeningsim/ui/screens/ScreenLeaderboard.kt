@@ -1,5 +1,7 @@
 package app.gdt.csgocaseopeningsim.ui.screens
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 
@@ -17,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ShapeDefaults
 import androidx.compose.ui.Alignment
 
 import androidx.compose.ui.graphics.Color
@@ -54,7 +57,9 @@ fun ColumnScope.BoardRow(display: Map<String, Modifier>, modifier: Modifier = Mo
         .fillMaxWidth()
         .padding(16.dp)) {
         display.forEach{ (name, modifier) ->
-            Text(name, style = MaterialTheme.typography.titleMedium, modifier = modifier)
+            Text(name, style = MaterialTheme.typography.titleMedium, modifier = modifier
+                .background(Color(0xFF1E88E5))
+                .border(0.dp, Color.Transparent, ShapeDefaults.Small))
         }
     }
 }
