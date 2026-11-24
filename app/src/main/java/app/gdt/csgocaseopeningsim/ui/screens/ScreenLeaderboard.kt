@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.fillMaxSize
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,7 +36,7 @@ fun ScreenLeaderboard() {
     val leaderboard : Map<String, Int> = mapOf(
         Pair("Steve", 1),
         Pair("Steve 1k", 1000),
-        Pair("The Cooler Steve", 100));
+        Pair("The Cooler Steve", 100))
 
     Column(
         Modifier.fillMaxSize(),
@@ -61,12 +60,13 @@ fun ScreenLeaderboard() {
                     BoardColumn.entries.toList(),
                     Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 8.dp));
+                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                )
             }
 
             val scores : List<Pair<String, Int>> = leaderboard.toList().sortedByDescending { it.second }
 
-            var ranking : Int = 1;
+            var ranking = 1
             items(scores) { item ->
                 BoardRow(
                     mapOf(
@@ -87,12 +87,12 @@ fun ScreenLeaderboard() {
 }
 
 @Composable
-fun ColumnScope.BoardRow(display: Map<BoardColumn, String>, order: List<BoardColumn>, modifier: Modifier = Modifier) {
+fun BoardRow(display: Map<BoardColumn, String>, order: List<BoardColumn>, modifier: Modifier = Modifier) {
     Row (verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
-        val len : Int = display.size;
-        var i = 0;
+        val len : Int = display.size
+        var i = 0
         order.forEach { column ->
-            var textAlign : TextAlign? = null;
+            var textAlign : TextAlign? = null
             if (++i == len) {
                 Spacer(Modifier.weight(1f))
                 textAlign = TextAlign.End
