@@ -15,10 +15,22 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.decodeFromStream
 
 import kotlinx.serialization.SerializationException
 
+import kotlinx.serialization.ExperimentalSerializationApi
+
 object ManagerNetwork {
+    val JSON = Json {
+        ignoreUnknownKeys = true
+        useAlternativeNames = false
+
+        explicitNulls = true
+        allowSpecialFloatingPointValues = true
+        decodeEnumsCaseInsensitive = false
+    }
+
     private const val MS_TIMEOUT: Int = 6_000
 
     sealed interface Result<out T> {
@@ -48,7 +60,37 @@ object ManagerNetwork {
     }
 
     suspend fun fetchText(url: URI, method: String = "GET", headers: List<Pair<String, String>> = emptyList()): Result<String> = withContext(Dispatchers.IO) {
-        var connection: HttpURLConnection? = null
+        val res = createConnection(url, method, headers)
+        if (res !is Result.Success<HttpURLConnection>) return@withContext res as Result.Error
+
+        val connection = res.data
+
+        val text = connection.getInputStream().bufferedReader().use { it.readText() }
+
+        connection.disconnect()
+        return@withContext Result.Success(text)
+    }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    suspend inline fun<reified T> fetchJSON(url: URI, method: String = "GET", headers: List<Pair<String, String>> = emptyList()): Result<T> = withContext(Dispatchers.IO) {
+        val res = createConnection(url, method, headers)
+        if (res !is Result.Success<HttpURLConnection>) return@withContext res as Result.Error
+
+        val connection = res.data
+
+        return@withContext (
+            when (val res = fetchText(url, method, headers)) {
+                is Result.Success ->
+                    try { Result.Success(JSON.decodeFromStream(connection.getInputStream())) }
+                    catch (e: SerializationException) { Result.Error.JSONGeneric(e.message ?: "JSON deserialization failed") }
+
+                is Result.Error -> res
+            }
+        )
+    }
+
+    suspend fun createConnection(url: URI, method: String = "GET", headers: List<Pair<String, String>> = emptyList()): Result<HttpURLConnection> = withContext(Dispatchers.IO) {
+        var connection: HttpURLConnection?
 
         try {
             connection = url.toURL().openConnection() as HttpURLConnection
@@ -62,7 +104,7 @@ object ManagerNetwork {
             }
 
             when (val code = connection.responseCode) {
-                in 200..299 -> Result.Success(connection.getInputStream().bufferedReader().use { it.readText() })
+                in 200..299 -> Result.Success(connection)
 
                 401, 403 -> Result.Error.HTTP.Forbidden("HTTP Code $code: ${connection.responseMessage}")
                 404, 410 -> Result.Error.HTTP. NotFound("HTTP Code $code: ${connection.responseMessage}")
@@ -70,21 +112,7 @@ object ManagerNetwork {
                 else -> Result.Error.HTTP.Generic("HTTP Code $code: ${connection.responseMessage}")
             }
         }
-
         catch (e: IOException) { exception2Result(e) }
-        finally { connection?.disconnect() }
-    }
-
-    suspend inline fun<reified T> fetchJSON(url: URI, method: String = "GET", headers: List<Pair<String, String>> = emptyList()): Result<T> {
-        return (
-            when (val res = fetchText(url, method, headers)) {
-                is Result.Success ->
-                    try { Result.Success(Json.decodeFromString<T>(res.data)) }
-                    catch (e: SerializationException) { Result.Error.JSONGeneric(e.message ?: "JSON deserialization failed") }
-
-                is Result.Error -> res
-            }
-        )
     }
 
     private fun exception2Result(e: IOException): Result.Error {
