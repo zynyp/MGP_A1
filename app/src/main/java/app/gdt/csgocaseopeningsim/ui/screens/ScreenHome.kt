@@ -1,65 +1,102 @@
 package app.gdt.csgocaseopeningsim.ui.screens
 
-import androidx.compose.foundation.layout.Column
-
-import androidx.compose.material3.Text
-import androidx.compose.material3.Button
-
-import androidx.compose.foundation.layout.Spacer
-
-import androidx.compose.material3.MaterialTheme
-
-import android.content.SharedPreferences
-import androidx.core.content.edit
-
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-
-import androidx.compose.runtime.Composable
-
-import androidx.compose.ui.Modifier
-import androidx.compose.foundation.layout.fillMaxSize
-
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideIn
+import androidx.compose.animation.slideOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalRippleConfiguration
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
-
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import kotlin.random.Random
-
 import app.gdt.csgocaseopeningsim.managers.MP
+import kotlin.random.Random
 
 @Composable
 fun ScreenHome() {
+    Random(128909)
+
+    var isVisible by remember { mutableStateOf(true) }
+    var interactionTimer by remember { mutableIntStateOf(10) }
+
     Column(
         Modifier.fillMaxSize(),
 
         verticalArrangement = Arrangement.Center,
-        horizontalAlignment =   Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("Home Screen", style = MaterialTheme.typography.headlineLarge, color = Color.White)
-        Random(128909)
+        var tokens = 10
 
-        Spacer(Modifier.height(28.dp))
+        Text("Tokens: $tokens")
 
-        Text("Count: ${MP.count}", style = MaterialTheme.typography.bodyLarge, color = Color.White)
+        CompositionLocalProvider(LocalRippleConfiguration provides null) {
+            Button(onClick = { MP.count++; isVisible = !isVisible },
+                Modifier.weight(1f).fillMaxWidth(),
+                shape = RectangleShape,
+                colors = ButtonColors(
+                    Color(0xAAFFFFFF),
+                    Color.White,
+                    Color(0xAAFFFFFF),
+                    Color(0xAAFFFFFF)
+                )
+            ) {
+                AnimatedVisibility(
+                    visible = isVisible,
+                    exit = fadeOut() + slideOut { IntOffset(0, 100) },
+                    enter = fadeIn() + slideIn  { IntOffset(4000, 0) }
+                ){
+                    Box(Modifier
+                        .background(Color(0xAAAAAAAA), RectangleShape)
+                        .requiredWidth(4000.dp)
+                        .height(100.dp)
+                    ) {
+                        Text("Hello, Animation!")
+                    }
+                }
 
-        Button({ MP.count++; }) { Text("Click me") }
-
-        Row (verticalAlignment = Alignment.CenterVertically, modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp)) {
-            Text("open", style = MaterialTheme.typography.titleMedium)
+                //Image()
+            }
         }
 
         Spacer(Modifier.height(6.dp))
-        Button({ MP.count = 0; }) { Text("Reset") }
+        Button({ MP.count = 0; }) {
+            Text("Open")
+        }
+
+    }
+}
+
+@Composable
+fun NoFeedbackButton(onClick: () -> Unit) {
+    Box(
+        modifier = Modifier.clickable(
+            interactionSource = remember { MutableInteractionSource() },
+            indication = null, // Disables the ripple/visual feedback
+            onClick = onClick
+        )
+    ) {
+        Text("Click Me")
     }
 }
