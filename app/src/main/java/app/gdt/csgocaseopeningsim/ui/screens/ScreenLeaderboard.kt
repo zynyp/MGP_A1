@@ -18,11 +18,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+
+import app.gdt.csgocaseopeningsim.models.ModelLeaderboard
+import app.gdt.csgocaseopeningsim.utils.ModelState
+import kotlinx.coroutines.launch
 
 enum class BoardColumn(val weight: Float, val modifier: Modifier = Modifier) {
     RANKING(1f),
@@ -32,14 +41,11 @@ enum class BoardColumn(val weight: Float, val modifier: Modifier = Modifier) {
 
 @Composable
 fun ScreenLeaderboard() {
-    val leaderboard : Map<String, Int> = mapOf(
-        Pair("Steve", 1),
-        Pair("Steve 1k", 1000),
-        Pair("The Cooler Steve", 100),
-        Pair("Zy", 0),
-        Pair("Matt", 1),
-        Pair("SZ", 8)
-    )
+    val model: ModelLeaderboard = viewModel()
+    val modelState by model.state.collectAsStateWithLifecycle()
+
+    val scopeReload = rememberCoroutineScope()
+
     Column(
         Modifier.fillMaxSize(),
 
@@ -49,47 +55,58 @@ fun ScreenLeaderboard() {
         Text("Leaderboard", style = MaterialTheme.typography.headlineLarge, color = Color.White)
         val order = BoardColumn.entries.toList()
 
-        LazyColumn(Modifier
-            .weight(1f)
-            .fillMaxWidth()) {
-            stickyHeader {
-                BoardRow(
-                    mapOf(
-                        BoardColumn.RANKING to "#",
-                        BoardColumn.NAME to "Name",
-                        BoardColumn.SCORE to "Score"
-                    ),
-                    BoardColumn.entries.toList(),
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 8.dp)
-                )
+        when (val state = modelState) {
+            is ModelState.Loading -> Text("Loading...", style = MaterialTheme.typography.bodyLarge, color = Color.White)
+
+            is ModelState.Success -> {
+                LazyColumn(Modifier
+                    .weight(1f)
+                    .fillMaxWidth()) {
+                    stickyHeader {
+                        BoardRow(
+                            mapOf(
+                                BoardColumn.RANKING to "#",
+                                BoardColumn.NAME to "Name",
+                                BoardColumn.SCORE to "Score"
+                            ),
+                            BoardColumn.entries.toList(),
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 8.dp)
+                        )
+                    }
+
+                    val scores : List<Pair<String, Int>> = model.rankings.toList().sortedByDescending { it.second }
+
+                    var ranking = 0
+                    items(scores) { item ->
+                        BoardRow(
+                            mapOf(
+                                BoardColumn.RANKING to (++ranking).toString(),
+                                BoardColumn.NAME to item.first,
+                                BoardColumn.SCORE to item.second.toString()
+                            ),
+                            order,
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(4.dp)
+                                .background(
+                                    if (ranking == 1) Color(0xAAEFBF04) else
+                                        if (ranking == 2) Color(0xAAC0C0C0) else
+                                            if (ranking == 3) Color(0xAACD7F32) else
+                                                if (ranking % 2 == 1) Color(0x55D1D1D1)
+                                                else Color(0x55C0C0DD),
+                                    RoundedCornerShape(10.dp)
+                                )
+                                .padding(8.dp)
+                        )
+                    }
+                }
             }
 
-            val scores : List<Pair<String, Int>> = leaderboard.toList().sortedByDescending { it.second }
-
-            var ranking = 0
-            items(scores) { item ->
-                BoardRow(
-                    mapOf(
-                        BoardColumn.RANKING to (++ranking).toString(),
-                        BoardColumn.NAME to item.first,
-                        BoardColumn.SCORE to item.second.toString()
-                    ),
-                    order,
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(4.dp)
-                        .background(
-                            if (ranking == 1) Color(0xAAEFBF04) else
-                                if (ranking == 2) Color(0xAAC0C0C0) else
-                                    if (ranking == 3) Color(0xAACD7F32) else
-                                        if (ranking % 2 == 1) Color(0x55D1D1D1)
-                                        else Color(0x55C0C0DD),
-                            RoundedCornerShape(10.dp)
-                        )
-                        .padding(8.dp)
-                )
+            is ModelState.Failure -> {
+                Text("Failed to load leaderboard rankings - ${state.res.err}", Modifier.padding(20.dp), style = MaterialTheme.typography.bodyLarge, color = Color.Red)
+                Button({ scopeReload.launch { model.load() } }) { Text("Try Again") }
             }
         }
     }
