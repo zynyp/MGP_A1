@@ -33,11 +33,12 @@ import androidx.compose.ui.graphics.Color
 
 import androidx.compose.ui.unit.dp
 
-import app.gdt.csgocaseopeningsim.models.ModelTest
+import app.gdt.csgocaseopeningsim.models.ModelInventory
+import app.gdt.csgocaseopeningsim.utils.ModelState
 
 @Composable
 fun ScreenInventory() {
-    val model: ModelTest = viewModel()
+    val model: ModelInventory = viewModel()
     val modelState by model.state.collectAsStateWithLifecycle()
 
     val scopeReload = rememberCoroutineScope()
@@ -46,14 +47,14 @@ fun ScreenInventory() {
         Text("Inventory", style = MaterialTheme.typography.headlineLarge, color = Color.White)
 
         when (val state = modelState) {
-            is ModelTest.State.Loading -> Text("Loading...", style = MaterialTheme.typography.bodyLarge, color = Color.White)
+            is ModelState.Loading -> Text("Loading...", style = MaterialTheme.typography.bodyLarge, color = Color.White)
 
-            is ModelTest.State.Success -> {
-                Text(model.accounts.toString(), style = MaterialTheme.typography.bodyLarge, color = Color.White)
-                Text(model.skins   .toString().slice(0..100), style = MaterialTheme.typography.bodyLarge, color = Color.White)
+            is ModelState.Success -> {
+                Text(model.categories.toString(), style = MaterialTheme.typography.bodyLarge, color = Color.White)
+                Text(model.rarities  .toString().slice(0..100), style = MaterialTheme.typography.bodyLarge, color = Color.White)
             }
 
-            is ModelTest.State.Failure -> {
+            is ModelState.Failure -> {
                 Text("Failed! (${state.res.javaClass.simpleName}) - ${state.res.err}", style = MaterialTheme.typography.bodyLarge, color = Color.White)
                 Button({ scopeReload.launch { model.load() } }) { Text("Reload") }
             }
