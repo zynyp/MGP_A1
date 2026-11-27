@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.painterResource
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 
 import app.gdt.csgocaseopeningsim.R
@@ -32,7 +33,13 @@ import app.gdt.csgocaseopeningsim.managers.MLS
 fun BarTokens() {
     Row(
         Modifier
-            .padding(end = 12.dp)
+            .padding(
+                end = 18.dp,
+
+                top = 6.dp,
+                bottom = 6.dp
+            )
+
             .fillMaxWidth(),
 
         horizontalArrangement = Arrangement.End,
@@ -47,6 +54,8 @@ fun BarTokens() {
 
         Text(
             "${MLS.nTokens}",
+
+            color = Color.White,
 
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Black

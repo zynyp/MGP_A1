@@ -101,8 +101,8 @@ fun ScreenLeaderboard() {
                                             3 -> 0xAACD7F32
 
                                             else ->
-                                                if (ranking % 2 == 1) 0x55D1D1D1
-                                                else                  0x55C0C0DD
+                                                if (ranking % 2 == 1) 0x55C7C7CD
+                                                else                  0x50A8A8CA
                                         }
                                     ),
 
@@ -137,6 +137,7 @@ fun BoardRow(display: Map<BoardColumn, String>, modifier: Modifier = Modifier, t
             if (++i == len) textAlign = TextAlign.End
             Text(
                 display[column] ?: "",
+                color = Color.White,
                 style = MaterialTheme.typography.titleMedium,
                 fontSize = textSize[column] ?: TextUnit.Unspecified,
                 modifier = column.modifier.weight(column.weight),
