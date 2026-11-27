@@ -24,7 +24,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -39,6 +41,7 @@ enum class BoardColumn(val weight: Float, val modifier: Modifier = Modifier) {
     SCORE(2f)
 }
 
+@Suppress("D") // screw complexity
 @Composable
 fun ScreenLeaderboard() {
     val model: ModelLeaderboard = viewModel()
@@ -69,8 +72,8 @@ fun ScreenLeaderboard() {
                                 BoardColumn.NAME to "Name",
                                 BoardColumn.SCORE to "Score"
                             ),
-                            BoardColumn.entries.toList(),
-                            Modifier
+                            order = order,
+                            modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 12.dp, vertical = 8.dp)
                         )
@@ -78,28 +81,40 @@ fun ScreenLeaderboard() {
 
                     val scores : List<Pair<String, Int>> = model.rankings.toList().sortedByDescending { it.second }
 
-                    var ranking = 0
+                    var ranking = 1
                     items(scores) { item ->
                         BoardRow(
                             mapOf(
-                                BoardColumn.RANKING to (++ranking).toString(),
+                                BoardColumn.RANKING to ranking.toString(),
                                 BoardColumn.NAME to item.first,
                                 BoardColumn.SCORE to item.second.toString()
                             ),
-                            order,
-                            Modifier
+                            order = order,
+                            modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(4.dp)
                                 .background(
-                                    if (ranking == 1) Color(0xAAEFBF04) else
-                                        if (ranking == 2) Color(0xAAC0C0C0) else
-                                            if (ranking == 3) Color(0xAACD7F32) else
-                                                if (ranking % 2 == 1) Color(0x55D1D1D1)
-                                                else Color(0x55C0C0DD),
+                                    Color(
+                                        when (ranking) {
+                                            1 -> 0xAAEFBF04
+                                            2 -> 0xAAC0C0C0
+                                            3 -> 0xAACD7F32
+
+                                            else ->
+                                                if (ranking % 2 == 1) 0x55D1D1D1
+                                                else                  0x55C0C0DD
+                                        }
+                                    ),
+
                                     RoundedCornerShape(10.dp)
                                 )
-                                .padding(8.dp)
+                                .padding(8.dp),
+                            textSize =
+                                if (ranking > 3) emptyMap()
+                                else mapOf(BoardColumn.SCORE to with(LocalDensity.current) { (32 - 4 * ranking).dp.toSp() })
                         )
+
+                        ++ranking
                     }
                 }
             }
@@ -113,7 +128,7 @@ fun ScreenLeaderboard() {
 }
 
 @Composable
-fun BoardRow(display: Map<BoardColumn, String>, order: List<BoardColumn>, modifier: Modifier = Modifier) {
+fun BoardRow(display: Map<BoardColumn, String>, modifier: Modifier = Modifier, textSize: Map<BoardColumn, TextUnit> = emptyMap(), order: List<BoardColumn>) {
     Row (verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
         val len : Int = display.size
         var i = 0
@@ -123,6 +138,7 @@ fun BoardRow(display: Map<BoardColumn, String>, order: List<BoardColumn>, modifi
             Text(
                 display[column] ?: "",
                 style = MaterialTheme.typography.titleMedium,
+                fontSize = textSize[column] ?: TextUnit.Unspecified,
                 modifier = column.modifier.weight(column.weight),
                 textAlign = textAlign
             )
