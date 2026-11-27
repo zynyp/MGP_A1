@@ -36,7 +36,7 @@ fun BarTokens() {
             .padding(
                 end = 18.dp,
 
-                top = 6.dp,
+                   top = 6.dp,
                 bottom = 6.dp
             )
 
