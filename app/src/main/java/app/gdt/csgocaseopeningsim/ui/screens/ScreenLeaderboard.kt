@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -49,79 +51,114 @@ fun ScreenLeaderboard() {
 
     val scopeReload = rememberCoroutineScope()
 
-    Column(
-        Modifier.fillMaxSize(),
+    Column(Modifier.fillMaxSize()) {
+        Text(
+            "Leaderboard",
 
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text("Leaderboard", style = MaterialTheme.typography.headlineLarge, color = Color.White)
-        val order = BoardColumn.entries.toList()
+            modifier =
+                Modifier
+                    .padding(top = 12.dp)
+                    .fillMaxWidth(),
 
-        when (val state = modelState) {
-            is ModelState.Loading -> Text("Loading...", style = MaterialTheme.typography.bodyLarge, color = Color.White)
+            style = MaterialTheme.typography.headlineLarge,
+            textAlign = TextAlign.Center,
+            color = Color.White
+        )
 
-            is ModelState.Success -> {
-                LazyColumn(Modifier
-                    .weight(1f)
-                    .fillMaxWidth()) {
-                    stickyHeader {
-                        BoardRow(
-                            mapOf(
-                                BoardColumn.RANKING to "#",
-                                BoardColumn.NAME to "Name",
-                                BoardColumn.SCORE to "Score"
-                            ),
-                            order = order,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 12.dp, vertical = 8.dp)
-                        )
-                    }
+        Column(
+            Modifier
+                .weight(1.0f)
+                .fillMaxSize(),
 
-                    val scores : List<Pair<String, Int>> = model.rankings.toList().sortedByDescending { it.second }
+            verticalArrangement = if (modelState == ModelState.Loading) Arrangement.Top else Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            val order = BoardColumn.entries.toList()
 
-                    var ranking = 1
-                    items(scores) { item ->
-                        BoardRow(
-                            mapOf(
-                                BoardColumn.RANKING to ranking.toString(),
-                                BoardColumn.NAME to item.first,
-                                BoardColumn.SCORE to item.second.toString()
-                            ),
-                            order = order,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(4.dp)
-                                .background(
-                                    Color(
-                                        when (ranking) {
-                                            1 -> 0xAAEFBF04
-                                            2 -> 0xAAC0C0C0
-                                            3 -> 0xAACD7F32
+            when (val state = modelState) {
+                is ModelState.Loading -> {
+                    Spacer(Modifier.height(14.dp))
 
-                                            else ->
-                                                if (ranking % 2 == 1) 0x55C7C7CD
-                                                else                  0x50A8A8CA
-                                        }
-                                    ),
+                    Text(
+                        "Loading...",
 
-                                    RoundedCornerShape(10.dp)
-                                )
-                                .padding(8.dp),
-                            textSize =
-                                if (ranking > 3) emptyMap()
-                                else mapOf(BoardColumn.SCORE to with(LocalDensity.current) { (32 - 4 * ranking).dp.toSp() })
-                        )
+                        style = MaterialTheme.typography.titleLarge,
+                        color = Color.White
+                    )
+                }
 
-                        ++ranking
+                is ModelState.Success -> {
+                    LazyColumn(Modifier
+                        .weight(1f)
+                        .fillMaxWidth()) {
+                        stickyHeader {
+                            BoardRow(
+                                mapOf(
+                                    BoardColumn.RANKING to "#",
+                                    BoardColumn.NAME to "Name",
+                                    BoardColumn.SCORE to "Score"
+                                ),
+                                order = order,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                            )
+                        }
+
+                        val scores : List<Pair<String, Int>> = model.rankings.toList().sortedByDescending { it.second }
+
+                        var ranking = 1
+                        items(scores) { item ->
+                            BoardRow(
+                                mapOf(
+                                    BoardColumn.RANKING to ranking.toString(),
+                                    BoardColumn.NAME to item.first,
+                                    BoardColumn.SCORE to item.second.toString()
+                                ),
+                                order = order,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(4.dp)
+                                    .background(
+                                        Color(
+                                            when (ranking) {
+                                                1 -> 0xAAEFBF04
+                                                2 -> 0xAAC0C0C0
+                                                3 -> 0xAACD7F32
+
+                                                else ->
+                                                    if (ranking % 2 == 1) 0x55C7C7CD
+                                                    else                  0x50A8A8CA
+                                            }
+                                        ),
+
+                                        RoundedCornerShape(10.dp)
+                                    )
+                                    .padding(8.dp),
+                                textSize =
+                                    if (ranking > 3) emptyMap()
+                                    else mapOf(BoardColumn.SCORE to with(LocalDensity.current) { (32 - 4 * ranking).dp.toSp() })
+                            )
+
+                            ++ranking
+                        }
                     }
                 }
-            }
 
-            is ModelState.Failure -> {
-                Text("Failed to load leaderboard rankings - ${state.res.err}", Modifier.padding(20.dp), style = MaterialTheme.typography.bodyLarge, color = Color.Red)
-                Button({ scopeReload.launch { model.load() } }) { Text("Try Again") }
+                is ModelState.Failure -> {
+                    Text(
+                        "Failed to load leaderboard rankings - ${state.res.err}",
+
+                        modifier = Modifier.padding(horizontal = 18.dp),
+
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = Color.Red
+                    )
+
+                    Spacer(Modifier.height(14.dp))
+
+                    Button({ scopeReload.launch { model.load() } }) { Text("Try Again") }
+                }
             }
         }
     }
