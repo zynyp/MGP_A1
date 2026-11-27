@@ -59,7 +59,7 @@ fun ScreenHome() {
     ) {
         BarTokens()
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(8.dp))
 
         CompositionLocalProvider(LocalRippleConfiguration provides null) {
             Button(onClick = { MLS.nTokens++; isVisible = !isVisible },
