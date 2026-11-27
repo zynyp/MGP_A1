@@ -60,8 +60,9 @@ fun ScreenLeaderboard() {
                     .padding(top = 12.dp)
                     .fillMaxWidth(),
 
-            style = MaterialTheme.typography.headlineLarge,
             textAlign = TextAlign.Center,
+
+            style = MaterialTheme.typography.headlineLarge,
             color = Color.White
         )
 
