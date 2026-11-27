@@ -8,13 +8,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 
-import androidx.compose.material3.MaterialTheme
 import androidx.activity.SystemBarStyle
 
 import android.graphics.Color
 
-import app.gdt.csgocaseopeningsim.ui.AppMain
 import app.gdt.csgocaseopeningsim.managers.MLS
+
+import app.gdt.csgocaseopeningsim.ui.AppMain
+import app.gdt.csgocaseopeningsim.ui.theme.ThemeMain
 
 class ActivityMain : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -32,7 +33,7 @@ class ActivityMain : ComponentActivity() {
         MLS.init(getSharedPreferences("app", MODE_PRIVATE))
 
         setContent {
-            MaterialTheme {
+            ThemeMain {
                 AppMain()
             }
         }

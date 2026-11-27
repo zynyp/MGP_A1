@@ -20,7 +20,7 @@ import app.gdt.csgocaseopeningsim.utils.Screen
 @Composable
 fun RowScope.NavTab(screen: Screen, selected: Boolean = false, onClick: () -> Unit = {}) {
     NavigationBarItem(
-        label = { Text(screen.label, style = MaterialTheme.typography.labelSmall, fontSize = 9.5.sp) },
+        label = { Text(screen.label, style = MaterialTheme.typography.labelSmall, fontSize = 10.sp) },
          icon = { Icon(screen.icon, screen.label) },
 
         selected = selected,
