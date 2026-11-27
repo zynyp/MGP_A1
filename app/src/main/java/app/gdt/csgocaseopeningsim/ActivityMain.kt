@@ -14,7 +14,7 @@ import androidx.activity.SystemBarStyle
 import android.graphics.Color
 
 import app.gdt.csgocaseopeningsim.ui.AppMain
-import app.gdt.csgocaseopeningsim.managers.ManagerPreferences
+import app.gdt.csgocaseopeningsim.managers.MLS
 
 class ActivityMain : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -29,7 +29,7 @@ class ActivityMain : ComponentActivity() {
 
         if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
 
-        ManagerPreferences.init(getSharedPreferences("app", MODE_PRIVATE))
+        MLS.init(getSharedPreferences("app", MODE_PRIVATE))
 
         setContent {
             MaterialTheme {
