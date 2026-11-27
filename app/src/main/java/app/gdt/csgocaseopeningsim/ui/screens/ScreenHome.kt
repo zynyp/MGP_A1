@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import app.gdt.csgocaseopeningsim.R
 import app.gdt.csgocaseopeningsim.managers.MLS
+import app.gdt.csgocaseopeningsim.ui.components.BarTokens
 import kotlin.random.Random
 
 @Composable
@@ -56,22 +57,9 @@ fun ScreenHome() {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Row(
-            Modifier
-                .padding(end = 8.dp)
-                .fillMaxWidth(),
+        BarTokens()
 
-            horizontalArrangement = Arrangement.End,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Image(painterResource(R.drawable.icon_coin), "Number of tokens")
-
-            Spacer(Modifier.width(8.dp))
-
-            Text("${MLS.nTokens}", fontWeight = FontWeight.Black, style = MaterialTheme.typography.titleLarge)
-        }
-
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(12.dp))
 
         CompositionLocalProvider(LocalRippleConfiguration provides null) {
             Button(onClick = { MLS.nTokens++; isVisible = !isVisible },
