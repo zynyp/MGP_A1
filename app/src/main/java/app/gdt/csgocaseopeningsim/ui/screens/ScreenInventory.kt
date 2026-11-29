@@ -1,5 +1,6 @@
 package app.gdt.csgocaseopeningsim.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.Text
 import androidx.compose.material3.Button
 import androidx.compose.material3.TextButton
@@ -69,6 +70,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateOf
 
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -113,12 +115,16 @@ import app.gdt.csgocaseopeningsim.ui.theme.ThemeMain
 
 import app.gdt.csgocaseopeningsim.utils.ModelState
 
+@Suppress("HighComplexityLevel")
 @Composable
 fun ScreenInventory() {
     val model: ModelInventory = viewModel()
     val modelState by model.state.collectAsStateWithLifecycle()
 
     val scopeReload = rememberCoroutineScope()
+
+    var filterIdCategory by rememberSaveable { mutableStateOf<String?>(null) }
+    var filterIdRarity   by rememberSaveable { mutableStateOf<String?>(null) }
 
     Column(Modifier.fillMaxSize()) {
         Text(
@@ -158,23 +164,23 @@ fun ScreenInventory() {
                     Spacer(Modifier.height(12.dp))
 
                     LazyRow {
-                        item { TabFilter("All") }
+                        item { TabFilter("All", isOutlined = filterIdCategory == null, onClick = { filterIdCategory = null }) }
 
                         items(
                             items = model.categories.toList(),
                             key = { (id, _) -> id }
-                        ) { TabFilter(it.second) }
+                        ) { TabFilter(it.second, isOutlined = filterIdCategory == it.first, onClick = { filterIdCategory = it.first }) }
                     }
 
                     Spacer(Modifier.height(8.dp))
 
                     LazyRow {
-                        item { TabFilter("All") }
+                        item { TabFilter("All", isOutlined = filterIdRarity == null, onClick = { filterIdRarity = null }) }
 
                         items(
                             items = model.rarities.toList(),
                             key = { (id, _) -> id }
-                        ) { TabFilter(it.second.name, Color(it.second.color.toColorInt())) }
+                        ) { TabFilter(it.second.name, Color(it.second.color.toColorInt()), isOutlined = filterIdRarity == it.first, onClick = { filterIdRarity = it.first }) }
                     }
                 }
 
@@ -216,9 +222,20 @@ fun ScreenInventory() {
                       verticalArrangement = Arrangement.spacedBy(12.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
+                    var hasNothing = true
+
                     model.skins.forEach { (nameCategory, skins) ->
+                        if (filterIdCategory != null && nameCategory != model.categories[filterIdCategory]) return@forEach
+
+                        val skinsQualified = skins.filter { filterIdRarity == null || it.rarity.id == filterIdRarity }
+                        if (skinsQualified.isEmpty()) return@forEach
+
+                        hasNothing = false
+
                         stickyHeader { ItemCategory(nameCategory) }
-                        items(skins) { ItemDisplay(it.name, it.description, 1, it.image, it.rarity.name, Color(it.rarity.color.toColorInt())) }
+                        items(skinsQualified) {
+                            ItemDisplay(it.name, it.description, 1, it.image, it.rarity.name, Color(it.rarity.color.toColorInt()))
+                        }
 
                         item(
                             key = "footer_$nameCategory",
@@ -227,6 +244,23 @@ fun ScreenInventory() {
                             Spacer(Modifier.height(8.dp))
                         }
                     }
+
+                    if (hasNothing)
+                        item(
+                            key = "nothing_banner",
+                            span = { GridItemSpan(maxLineSpan) }
+                        ) {
+                            Text(
+                                "No items found",
+
+                                modifier = Modifier.padding(top = 4.dp),
+
+                                textAlign = TextAlign.Center,
+
+                                style = MaterialTheme.typography.titleLarge,
+                                color = Color.White
+                            )
+                        }
                 }
             }
 
@@ -257,7 +291,7 @@ fun ItemDisplay(name: String, description: String, count: Int, urlImage: String,
         Modifier
             .aspectRatio(1.0f)
             .clip(RoundedCornerShape(14.dp ))
-            .background(Color.Black.copy(alpha = 0.4f))
+            .background(Color.Black.copy(alpha = 0.36f))
             .border(4.dp, colorRarity, RoundedCornerShape(14.dp))
             .clickable { showDescription = true },
 
@@ -446,17 +480,18 @@ fun ItemCategory(name: String) {
 }
 
 @Composable
-fun TabFilter(name: String, color: Color = Color(0x50B8B8DA), onClick: () -> Unit = {}) {
+fun TabFilter(name: String, color: Color = Color(0x50B8B8DA), isOutlined: Boolean = false, onClick: () -> Unit = {}) {
     TextButton(
-        onClick,
-
         modifier = Modifier
             .padding(horizontal = 4.dp)
             .height(28.dp),
 
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+        border = if (isOutlined) BorderStroke(2.5.dp, Color.White) else null,
 
-        colors = ButtonDefaults.buttonColors(color)
+        colors = ButtonDefaults.buttonColors(color),
+
+        onClick = onClick
     ) {
         Text(
             name,
@@ -554,7 +589,7 @@ fun TabFilterPreview() {
     ThemeMain {
         Row {
             TabFilter("Name1")
-            TabFilter("NameName2")
+            TabFilter("NameName2", isOutlined = true)
             TabFilter("NameNameName3")
         }
     }
