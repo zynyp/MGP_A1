@@ -93,7 +93,7 @@ fun ScreenLeaderboard() {
                 is ModelState.Success -> {
                     LazyColumn(Modifier
                         .weight(1f)
-                        .fillMaxWidth()) {
+                        .fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         stickyHeader {
                             BoardRow(
                                 mapOf(
@@ -104,7 +104,12 @@ fun ScreenLeaderboard() {
                                 order = order,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                                    .padding(
+                                        start = 12.dp,
+                                          end = 12.dp,
+
+                                        top = 4.dp
+                                    )
                             )
                         }
 
@@ -139,7 +144,10 @@ fun ScreenLeaderboard() {
                                     )
                                     .padding(8.dp),
 
-                                textSize = mapOf(BoardColumn.SCORE to with(LocalDensity.current) { (if (ranking > 3) (32 - 4 * ranking) else 14).dp.toSp() })
+                                textSize = mapOf(
+                                    BoardColumn.RANKING to with(LocalDensity.current) { 21.dp.toSp() },
+                                    BoardColumn.SCORE to with(LocalDensity.current) { (if (ranking > 3) 18 else (32 - 4 * ranking)).dp.toSp() }
+                                )
                             )
 
                             ++ranking
