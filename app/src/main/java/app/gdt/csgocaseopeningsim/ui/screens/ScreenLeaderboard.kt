@@ -153,7 +153,7 @@ fun ScreenLeaderboard() {
 
                         modifier = Modifier.padding(horizontal = 18.dp),
 
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.error
                     )
 
