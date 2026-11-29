@@ -28,12 +28,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 import app.gdt.csgocaseopeningsim.models.ModelLeaderboard
+import app.gdt.csgocaseopeningsim.ui.theme.ThemeMain
 import app.gdt.csgocaseopeningsim.utils.ModelState
 import kotlinx.coroutines.launch
 
@@ -43,7 +45,7 @@ enum class BoardColumn(val weight: Float, val modifier: Modifier = Modifier) {
     SCORE(2f)
 }
 
-@Suppress("D") // screw complexity
+@Suppress("HighComplexityLevel")
 @Composable
 fun ScreenLeaderboard() {
     val model: ModelLeaderboard = viewModel()
@@ -119,7 +121,7 @@ fun ScreenLeaderboard() {
                                 order = order,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(4.dp)
+                                    .padding(horizontal = 4.dp)
                                     .background(
                                         Color(
                                             when (ranking) {
@@ -136,9 +138,8 @@ fun ScreenLeaderboard() {
                                         RoundedCornerShape(10.dp)
                                     )
                                     .padding(8.dp),
-                                textSize =
-                                    if (ranking > 3) emptyMap()
-                                    else mapOf(BoardColumn.SCORE to with(LocalDensity.current) { (32 - 4 * ranking).dp.toSp() })
+
+                                textSize = mapOf(BoardColumn.SCORE to with(LocalDensity.current) { (if (ranking > 3) (32 - 4 * ranking) else 14).dp.toSp() })
                             )
 
                             ++ranking
@@ -176,10 +177,62 @@ fun BoardRow(display: Map<BoardColumn, String>, modifier: Modifier = Modifier, t
             Text(
                 display[column] ?: "",
                 color = Color.White,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleLarge,
                 fontSize = textSize[column] ?: TextUnit.Unspecified,
                 modifier = column.modifier.weight(column.weight),
                 textAlign = textAlign
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+fun BoardRowPreview() {
+    val order = BoardColumn.entries.toList()
+
+    ThemeMain {
+        Column {
+            BoardRow(
+                mapOf(
+                    BoardColumn.RANKING to "1",
+                    BoardColumn.NAME to "Benjamin Netanyahu",
+                    BoardColumn.SCORE to "538"
+                ),
+
+                order = order,
+
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
+            )
+
+            BoardRow(
+                mapOf(
+                    BoardColumn.RANKING to "2",
+                    BoardColumn.NAME to "Charlie Kirk",
+                    BoardColumn.SCORE to "434"
+                ),
+
+                order = order,
+
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
+            )
+
+            BoardRow(
+                mapOf(
+                    BoardColumn.RANKING to "3",
+                    BoardColumn.NAME to "Jeffrey Epstein",
+                    BoardColumn.SCORE to "291"
+                ),
+
+                order = order,
+
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
             )
         }
     }
