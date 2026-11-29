@@ -16,7 +16,7 @@ import app.gdt.csgocaseopeningsim.managers.MNError
 import app.gdt.csgocaseopeningsim.utils.ModelState
 
 class ModelInventory : ViewModel() {
-    lateinit var skins: List<APICSGO.Skin> private set
+    lateinit var skins: Map<String, List<APICSGO.Skin>> private set
 
     lateinit var categories: Map<String,         String> private set
     lateinit var   rarities: Map<String, APICSGO.Rarity> private set
@@ -33,23 +33,24 @@ class ModelInventory : ViewModel() {
     suspend fun load() {
         _state.value = ModelState.Loading
 
-        when (val res = APICSGO.getSkins()) {
-            is MNSuccess -> {
-                skins = res.data
-                rarities = res.data.associate { it.rarity.id to it.rarity }
-            }
+        val resSkins       = APICSGO.getSkins()
+        if (resSkins       !is MNSuccess) { _state.value = ModelState.Failure(resSkins       as MNError); return }
 
-            is MNError -> { _state.value = ModelState.Failure(res); return }
-        }
+        val resBaseWeapons = APICSGO.getBaseWeapons()
+        if (resBaseWeapons !is MNSuccess) { _state.value = ModelState.Failure(resBaseWeapons as MNError); return }
 
-        when (val res = APICSGO.getBaseWeapons()) {
-            is MNSuccess -> {
-                categories = res.data.associate { it.category.id to it.category.name }
-            }
+        categories = resBaseWeapons.data.associate { it.category.id to it.category.name }
+          rarities = resSkins      .data.associate { it.  rarity.id to it.rarity        }
 
-            is MNError -> { _state.value = ModelState.Failure(res); return }
-        }
+        skins =
+            resSkins.data
+                .groupBy { it.category.name }
 
-        if (_state.value is ModelState.Loading) _state.value = ModelState.Success
+                .entries.sortedBy { categories.values.indexOf(it.key) }
+                .map { (nameCategory, skins) -> Pair(nameCategory, skins.sortedBy { rarities.keys.indexOf(it.rarity.id) }) }
+
+                .associate { it }
+
+        _state.value = ModelState.Success
     }
 }

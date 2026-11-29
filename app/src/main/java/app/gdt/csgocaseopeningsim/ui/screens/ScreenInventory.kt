@@ -16,6 +16,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.material3.Card
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.layout.Spacer
 
 import androidx.compose.runtime.SideEffect
@@ -32,6 +33,7 @@ import androidx.compose.ui.window.DialogWindowProvider
 
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,6 +47,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 
 import androidx.compose.foundation.layout.PaddingValues
 
@@ -195,6 +198,8 @@ fun ScreenInventory() {
                 Text(
                     "Loading items...",
 
+                    modifier = Modifier.padding(start = 8.dp),
+
                     style = MaterialTheme.typography.titleLarge,
                     color = Color.White
                 )
@@ -211,8 +216,16 @@ fun ScreenInventory() {
                       verticalArrangement = Arrangement.spacedBy(12.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    items(items = model.skins) {
-                        ItemDisplay(it.name, it.description, 1, it.image, it.rarity.name, Color(it.rarity.color.toColorInt()))
+                    model.skins.forEach { (nameCategory, skins) ->
+                        stickyHeader { ItemCategory(nameCategory) }
+                        items(skins) { ItemDisplay(it.name, it.description, 1, it.image, it.rarity.name, Color(it.rarity.color.toColorInt())) }
+
+                        item(
+                            key = "footer_$nameCategory",
+                            span = { GridItemSpan(maxLineSpan) }
+                        ) {
+                            Spacer(Modifier.height(8.dp))
+                        }
                     }
                 }
             }
@@ -350,8 +363,8 @@ fun ItemDescription(name: String, description: String, textRarity: String, color
                     Modifier.padding(
                         top = 8.dp,
 
-                        start = 8.dp,
-                          end = 8.dp
+                        start = 18.dp,
+                          end = 12.dp
                     ),
 
                 style = MaterialTheme.typography.titleLarge
@@ -398,6 +411,37 @@ fun ItemDescription(name: String, description: String, textRarity: String, color
                 modifier = Modifier.padding(bottom = 6.dp)
             ) { Text("Ok") }
         }
+    }
+}
+
+@Composable
+fun ItemCategory(name: String) {
+    Column {
+        Text(
+            name,
+
+            modifier =
+                Modifier.padding(
+                    start = 6.dp,
+
+                       top = 8  .dp,
+                    bottom = 1.5.dp
+                ),
+
+            style = MaterialTheme.typography.titleLarge,
+            lineHeight = 2.5.sp,
+
+            color = Color.White
+        )
+
+        Spacer(Modifier.height(0.dp))
+
+        HorizontalDivider(
+            modifier = Modifier.width(124.dp),
+
+            thickness = 2.5.dp,
+            color = Color.White
+        )
     }
 }
 
@@ -493,6 +537,14 @@ fun ItemDescriptionPreview() {
                 "triston.png"
             )
         }
+    }
+}
+
+@Preview
+@Composable
+fun ItemCategoryPreview() {
+    ThemeMain {
+        ItemCategory("Skibidi")
     }
 }
 
