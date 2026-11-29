@@ -36,26 +36,24 @@ object ManagerNetwork {
     sealed interface Result<out T> {
         data class Success<T>(val data: T): Result<T>
 
-        sealed interface Error : Result<Nothing> {
-            val err: String
+        open class Error(open val err: String) : Result<Nothing> {
+            sealed class HTTP {
+                data class Generic(override val err: String): Error(err)
 
-            sealed interface HTTP: Error {
-                data class Generic(override val err: String): Error
-
-                data class NotFound(override val err: String): Error
-                data class Forbidden(override val err: String): Error
+                data class  NotFound(override val err: String): Error(err)
+                data class Forbidden(override val err: String): Error(err)
             }
 
-            data class InvalidURL(override val err: String): Error
+            data class InvalidURL(override val err: String): Error(err)
 
-            data class Timeout(override val err: String): Error
-            data class NoInternet(override val err: String): Error
+            data class    Timeout(override val err: String): Error(err)
+            data class NoInternet(override val err: String): Error(err)
 
-            data class ConnectionFailed(override val err: String): Error
+            data class ConnectionFailed(override val err: String): Error(err)
 
-            data class JSONGeneric(override val err: String): Error
+            data class JSONGeneric(override val err: String): Error(err)
 
-            data class Unknown(override val err: String) : Error
+            data class Unknown(override val err: String) : Error(err)
         }
     }
 
