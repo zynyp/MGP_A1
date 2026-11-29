@@ -16,7 +16,7 @@ import app.gdt.csgocaseopeningsim.managers.MNError
 import app.gdt.csgocaseopeningsim.utils.ModelState
 
 class ModelInventory : ViewModel() {
-    lateinit var skins: List<APICSGO.StructSkin> private set
+    lateinit var skins: List<APICSGO.Skin> private set
 
     lateinit var categories: Map<String,         String> private set
     lateinit var   rarities: Map<String, APICSGO.Rarity> private set
@@ -34,17 +34,19 @@ class ModelInventory : ViewModel() {
         _state.value = ModelState.Loading
 
         when (val res = APICSGO.getSkins()) {
-            is MNSuccess -> skins = res.data
+            is MNSuccess -> {
+                skins = res.data
+                rarities = res.data.associate { it.rarity.id to it.rarity }
+            }
+
             is MNError -> { _state.value = ModelState.Failure(res); return }
         }
 
-        when (val res = APICSGO.getCategories()) {
-            is MNSuccess -> categories = res.data
-            is MNError -> { _state.value = ModelState.Failure(res); return }
-        }
+        when (val res = APICSGO.getBaseWeapons()) {
+            is MNSuccess -> {
+                categories = res.data.associate { it.category.id to it.category.name }
+            }
 
-        when (val res = APICSGO.getRarities()) {
-            is MNSuccess -> rarities = res.data
             is MNError -> { _state.value = ModelState.Failure(res); return }
         }
 
