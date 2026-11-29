@@ -15,12 +15,12 @@ import androidx.compose.ui.graphics.Color
 
 import androidx.compose.runtime.Composable
 
-import app.gdt.csgocaseopeningsim.ui.components.BarTokens
+import app.gdt.csgocaseopeningsim.ui.components.BannerTokens
 
 @Composable
 fun ScreenTokens() {
     Column(Modifier.fillMaxSize()) {
-        BarTokens()
+        BannerTokens()
 
         Column(
             Modifier

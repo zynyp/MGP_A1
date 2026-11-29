@@ -27,10 +27,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 
 import app.gdt.csgocaseopeningsim.R
+
+import app.gdt.csgocaseopeningsim.ui.theme.ThemeMain
 import app.gdt.csgocaseopeningsim.managers.MLS
 
 @Composable
-fun BarTokens() {
+fun BannerTokens() {
     Row(
         Modifier
             .padding(
@@ -65,6 +67,8 @@ fun BarTokens() {
 
 @Preview
 @Composable
-fun BarTokensPreview() {
-    BarTokens()
+fun BannerTokensPreview() {
+    ThemeMain {
+        BannerTokens()
+    }
 }

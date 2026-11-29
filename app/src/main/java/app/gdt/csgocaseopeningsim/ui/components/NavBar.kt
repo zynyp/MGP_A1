@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.rememberNavController
 
+import app.gdt.csgocaseopeningsim.ui.theme.ThemeMain
 import app.gdt.csgocaseopeningsim.utils.Screen
 
 @Composable
@@ -47,5 +48,7 @@ fun NavBar(controller: NavController) {
 @Preview
 @Composable
 fun NavBarPreview() {
-    NavBar(rememberNavController())
+    ThemeMain {
+        NavBar(rememberNavController())
+    }
 }
