@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.runtime.getValue
@@ -91,9 +91,13 @@ fun ScreenLeaderboard() {
                 }
 
                 is ModelState.Success -> {
-                    LazyColumn(Modifier
-                        .weight(1f)
-                        .fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    LazyColumn(
+                        Modifier
+                            .weight(1f)
+                            .fillMaxWidth(),
+
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
                         stickyHeader {
                             BoardRow(
                                 mapOf(
@@ -115,13 +119,17 @@ fun ScreenLeaderboard() {
 
                         val scores : List<Pair<String, Int>> = model.rankings.toList().sortedByDescending { it.second }
 
-                        var ranking = 1
-                        items(scores) { item ->
+                        itemsIndexed(
+                            items = scores,
+                            key = { i, _ -> i }
+                        ) { i, (name, score) ->
+                            val ranking = i + 1
+
                             BoardRow(
                                 mapOf(
                                     BoardColumn.RANKING to ranking.toString(),
-                                    BoardColumn.NAME to item.first,
-                                    BoardColumn.SCORE to item.second.toString()
+                                    BoardColumn.NAME to name,
+                                    BoardColumn.SCORE to score.toString()
                                 ),
                                 order = order,
                                 modifier = Modifier
@@ -149,8 +157,6 @@ fun ScreenLeaderboard() {
                                     BoardColumn.SCORE to with(LocalDensity.current) { (if (ranking > 3) 18 else (32 - 4 * ranking)).dp.toSp() }
                                 )
                             )
-
-                            ++ranking
                         }
                     }
                 }
