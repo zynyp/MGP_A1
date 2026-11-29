@@ -3,16 +3,22 @@ package app.gdt.csgocaseopeningsim.ui.screens
 import androidx.compose.material3.Text
 import androidx.compose.material3.Button
 import androidx.compose.material3.TextButton
+
 import androidx.compose.material3.Icon
 import androidx.compose.material3.CircularProgressIndicator
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.layout.Column
+
+import androidx.compose.ui.window.Dialog
+import androidx.compose.material3.Card
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+
 import androidx.compose.foundation.layout.Spacer
 
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.runtime.SideEffect
 
 import androidx.compose.material3.MaterialTheme
 
@@ -20,6 +26,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Error
 
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.ui.window.DialogProperties
+
+import androidx.compose.ui.window.DialogWindowProvider
 
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.padding
@@ -29,6 +38,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.clickable
 
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.items
@@ -41,7 +53,10 @@ import androidx.compose.ui.Alignment
 
 import androidx.compose.ui.text.style.TextAlign
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+
 import androidx.compose.ui.graphics.Color
+
 import androidx.core.graphics.toColorInt
 
 import androidx.compose.ui.unit.dp
@@ -59,6 +74,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.fromHtml
+
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 
@@ -67,9 +85,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.core.content.ContextCompat
 import androidx.compose.ui.platform.LocalContext
 
-import coil3.compose.AsyncImagePainter
+import androidx.compose.ui.platform.LocalView
+
 import coil3.compose.AsyncImagePreviewHandler
 import coil3.compose.LocalAsyncImagePreviewHandler
+
+import coil3.compose.AsyncImagePainter
 
 import coil3.asImage
 import coil3.compose.asPainter
@@ -85,6 +106,7 @@ import app.gdt.csgocaseopeningsim.models.ModelInventory
 import app.gdt.csgocaseopeningsim.managers.MNError
 
 import app.gdt.csgocaseopeningsim.ui.components.ImageTrimmed
+import app.gdt.csgocaseopeningsim.ui.theme.ThemeMain
 
 import app.gdt.csgocaseopeningsim.utils.ModelState
 
@@ -124,15 +146,13 @@ fun ScreenInventory() {
                     Text(
                         "Loading filters...",
 
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = MaterialTheme.typography.titleLarge,
                         color = Color.White
                     )
-
-                    Spacer(Modifier.height(4.dp))
                 }
 
                 is ModelState.Success -> {
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(12.dp))
 
                     LazyRow {
                         item { TabFilter("All") }
@@ -153,8 +173,6 @@ fun ScreenInventory() {
                             key = { (id, _) -> id }
                         ) { TabFilter(it.second.name, Color(it.second.color.toColorInt())) }
                     }
-
-                    Spacer(Modifier.height(6.dp))
                 }
 
                 is ModelState.Failure -> {
@@ -163,62 +181,72 @@ fun ScreenInventory() {
                     Text(
                         "Failed! (${state.res.javaClass.simpleName}) - ${state.res.err}",
 
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.error
                     )
-
-                    Spacer(Modifier.height(4.dp))
-
-                    Button({ scopeReload.launch { model.load() } }) { Text("Reload") }
-
-                    Spacer(Modifier.height(6.dp))
                 }
             }
         }
 
         when (val state = modelState) {
-            is ModelState.Loading ->
+            is ModelState.Loading -> {
+                Spacer(Modifier.height(4.dp))
+
                 Text(
                     "Loading items...",
 
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.titleLarge,
                     color = Color.White
                 )
+            }
 
-            is ModelState.Success ->
+            is ModelState.Success -> {
+                Spacer(Modifier.height(12.dp))
+
                 LazyVerticalGrid(
                     GridCells.Fixed(4),
+
+                    modifier = Modifier.padding(horizontal = 12.dp),
 
                       verticalArrangement = Arrangement.spacedBy(12.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(items = model.skins) {
-                        ItemDisplay(it.name, it.description, 1, it.image)
+                        ItemDisplay(it.name, it.description, 1, it.image, it.rarity.name, Color(it.rarity.color.toColorInt()))
                     }
                 }
+            }
 
             is ModelState.Failure -> {
+                Spacer(Modifier.height(4.dp))
+
                 Text(
                     "Failed! (${state.res.javaClass.simpleName}) - ${state.res.err}",
 
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.error
                 )
-
-                Spacer(Modifier.height(4.dp))
-
-                Button({ scopeReload.launch { model.load() } }) { Text("Reload") }
             }
+        }
+
+        if (modelState is ModelState.Failure) {
+            Spacer(Modifier.height(4.dp))
+            Button({ scopeReload.launch { model.load() } }) { Text("Reload") }
         }
     }
 }
 
 @Composable
-fun ItemDisplay(name: String, description: String, count: Int, urlImage: String) {
+fun ItemDisplay(name: String, description: String, count: Int, urlImage: String, textRarity: String, colorRarity: Color) {
+    var showDescription by remember { mutableStateOf(false) }
+
     Box(
         Modifier
+            .aspectRatio(1.0f)
+            .clip(RoundedCornerShape(14.dp ))
             .background(Color.Black.copy(alpha = 0.4f))
-            .aspectRatio(1.0f),
+            .border(4.dp, colorRarity, RoundedCornerShape(14.dp))
+            .clickable { showDescription = true },
 
         contentAlignment = Alignment.Center
     ) {
@@ -256,7 +284,7 @@ fun ItemDisplay(name: String, description: String, count: Int, urlImage: String)
                         bottom = 2.dp
                     ),
 
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.titleLarge,
             textAlign = TextAlign.End,
 
             color = Color.White
@@ -281,6 +309,94 @@ fun ItemDisplay(name: String, description: String, count: Int, urlImage: String)
 
                     tint = MaterialTheme.colorScheme.error
                 )
+        }
+
+        if (showDescription)
+            Dialog(
+                properties = DialogProperties(usePlatformDefaultWidth = false),
+                onDismissRequest = { showDescription = false }
+            ) {
+                val dialog = (LocalView.current.parent as? DialogWindowProvider)?.window
+
+                SideEffect { dialog?.setDimAmount(0.2f) }
+
+                ItemDescription(
+                    name,
+                    description,
+
+                    textRarity,
+                    colorRarity,
+
+                    urlImage,
+
+                    modifier =
+                        Modifier
+                            .padding(horizontal = 14.dp)
+                            .fillMaxWidth(0.96f),
+
+                    onDismiss = { showDescription = false }
+                )
+            }
+    }
+}
+
+@Composable
+fun ItemDescription(name: String, description: String, textRarity: String, colorRarity: Color, urlImage: String, modifier: Modifier = Modifier, onDismiss: () -> Unit = {}) {
+    Card(modifier) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                name,
+                modifier =
+                    Modifier.padding(
+                        top = 8.dp,
+
+                        start = 8.dp,
+                          end = 8.dp
+                    ),
+
+                style = MaterialTheme.typography.titleLarge
+            )
+
+            Spacer(Modifier.height(8.dp))
+
+            ImageTrimmed(
+                urlImage,
+                description = name,
+
+                modifier =
+                    Modifier
+                        .height(144.dp)
+                        .aspectRatio(1.0f)
+                        .padding(6.dp),
+            )
+
+            Spacer(Modifier.height(8.dp))
+
+            Text(
+                AnnotatedString.fromHtml(
+                    description
+                        .replace("\\n", "<br />")
+                        .replace( "\n", "<br />")
+                ),
+
+                modifier = Modifier.padding(horizontal = 14.dp)
+            )
+
+            Spacer(Modifier.height(14.dp))
+
+            Text(
+                "Rarity - $textRarity",
+
+                style = MaterialTheme.typography.bodyLarge,
+                color = colorRarity
+            )
+
+            Spacer(Modifier.height(8.dp))
+
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.padding(bottom = 6.dp)
+            ) { Text("Ok") }
         }
     }
 }
@@ -327,7 +443,11 @@ fun ItemDisplayPreview() {
             urlFailure ->
                 AsyncImagePainter.State.Error(
                     painter = null,
-                    result = ErrorResult(null, req, RuntimeException("Unable to load image from url <$url>"))
+                    result = ErrorResult(
+                        null,
+                        req,
+                        RuntimeException("Unable to load image from url <$url>")
+                    )
                 )
 
             else -> {
@@ -340,25 +460,50 @@ fun ItemDisplayPreview() {
         }
     }
 
-    CompositionLocalProvider(LocalAsyncImagePreviewHandler provides handler) {
-        Row(
-            Modifier.height(72.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            ItemDisplay("Image1", "This is the first image" , 19, urlLoading)
-            ItemDisplay("Image2", "This is the second image",  3, urlSuccess)
-            ItemDisplay("Image3", "This is the third image" , 64, urlFailure)
+    ThemeMain {
+        CompositionLocalProvider(LocalAsyncImagePreviewHandler provides handler) {
+            Row(
+                Modifier.height(72.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                ItemDisplay("Image1", "This is the first image", 19, urlLoading, "hey, its me its verity.", Color(0x3A7F1CFF))
+                ItemDisplay("Image2", "This is the second image", 3, urlSuccess, "hey, its me its verity.", Color(0x8E29B4FF))
+                ItemDisplay("Image3", "This is the third image", 64, urlFailure, "hey, its me its verity.", Color(0xD4508FFF))
+            }
         }
     }
+}
 
+@Preview
+@Composable
+@OptIn(ExperimentalCoilApi::class)
+fun ItemDescriptionPreview() {
+    val ctx = LocalContext.current
+    val handler = AsyncImagePreviewHandler { ContextCompat.getDrawable(ctx, R.drawable.img_test)!!.asImage() }
+
+    ThemeMain {
+        CompositionLocalProvider(LocalAsyncImagePreviewHandler provides handler) {
+            ItemDescription(
+                "Hello there",
+                "You know... there are things out there that I just can't seem to put into words... They just have a... certain quality to them that I just can't seem to say out loud. Maybe they weren't meant to be recreated, reimagined and retold by others; rather be left alone and be let free.",
+
+                "this is gay lmao",
+                Color.Red,
+
+                "triston.png"
+            )
+        }
+    }
 }
 
 @Preview
 @Composable
 fun TabFilterPreview() {
-    Row {
-        TabFilter("Name1")
-        TabFilter("NameName2")
-        TabFilter("NameNameName3")
+    ThemeMain {
+        Row {
+            TabFilter("Name1")
+            TabFilter("NameName2")
+            TabFilter("NameNameName3")
+        }
     }
 }
