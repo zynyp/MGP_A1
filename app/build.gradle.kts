@@ -46,8 +46,10 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
 
     implementation(libs.androidx.activity.compose)
-
     implementation(libs.androidx.navigation.compose)
+
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network)
 
     implementation(libs.google.material)
     implementation(libs.androidx.compose.material3)

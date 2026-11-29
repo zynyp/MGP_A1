@@ -18,6 +18,15 @@ object APICSGO {
     private var resBaseWeapons: MNResult<List<StructBaseWeapons>>? = null
     private var resSkins      : MNResult<List<StructSkin       >>? = null
 
+    suspend fun getSkins(): MNResult<List<StructSkin>> {
+        if (resSkins == null || resSkins is MNError) resSkins = MN.fetchJSON<List<StructSkin>>(URL_SKINS)
+
+        val res = resSkins
+        if (res !is MNSuccess<List<StructSkin>>) return res as MNError
+
+        return res
+    }
+
     suspend fun getCategories(): MNResult<Map<String, String>> {
         if (resBaseWeapons == null || resBaseWeapons is MNError) resBaseWeapons = MN.fetchJSON<List<StructBaseWeapons>>(URL_BASE_WEAPONS)
 
@@ -71,7 +80,7 @@ object APICSGO {
     )
 
     @Serializable
-    private data class StructSkin(
+    data class StructSkin(
         val id: String,
 
         val name: String,
@@ -81,6 +90,8 @@ object APICSGO {
         val rarity: Rarity,
 
         @Suppress("PropertyName")
-        val paint_index: Int?
+        val paint_index: Int?,
+
+        val image: String
     )
 }
