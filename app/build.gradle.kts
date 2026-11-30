@@ -43,6 +43,8 @@ android {
 }
 
 dependencies {
+    implementation(libs.kotlinx.collections.immutable)
+
     implementation(platform(libs.androidx.compose.bom))
 
     implementation(libs.androidx.activity.compose)

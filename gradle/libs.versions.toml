@@ -1,4 +1,6 @@
 [versions]
+kotlinx-collections-immutable = "0.5.2"
+
 #noinspection GradleDependency
 androidx-compose-bom = "2026.09.00"
 
@@ -26,7 +28,9 @@ android-application = "9.4.1"
 kotlin-compose = "2.4.21"
 
 [libraries]
-androidx-compose-bom = { group = "androidx.compose", name="compose-bom", version.ref = "androidx-compose-bom" }
+kotlinx-collections-immutable = { group = "org.jetbrains.kotlinx", name = "kotlinx-collections-immutable", version.ref = "kotlinx-collections-immutable" }
+
+androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "androidx-compose-bom" }
 
 androidx-activity-compose   = { group = "androidx.activity"  , name = "activity-compose"  , version.ref = "androidx-activity-compose"   }
 androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "androidx-navigation-compose" }
