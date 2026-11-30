@@ -1,27 +1,57 @@
 package app.gdt.csgocaseopeningsim.managers
 
+import kotlinx.collections.immutable.ImmutableMap
+import kotlinx.collections.immutable.toImmutableMap
+
+import kotlinx.serialization.json.Json
+
 import android.content.SharedPreferences
 import androidx.core.content.edit
 
 import androidx.compose.runtime.mutableIntStateOf
 
 object ManagerLocalStorage {
-    private const val KEY_N_TOKENS: String = "token-count"
+    private const val KEY_ID_ACCOUNT: String = "id-account"
+
+    private const val KEY_N_TOKENS : String = "token-count"
+    private const val KEY_INVENTORY: String = "inventory"
 
     private lateinit var prefs: SharedPreferences
+
+    private val _idAccount = mutableIntStateOf(0)
+            var  idAccount: Int
+                get() = _idAccount.intValue
+                set(idAccount) {
+                    _idAccount.intValue = idAccount
+                    prefs.edit { putInt(KEY_ID_ACCOUNT, idAccount) }
+                }
 
     private val _nTokens = mutableIntStateOf(0)
             var  nTokens: Int
                 get() = _nTokens.intValue
-                set(count) {
-                    _nTokens.intValue = count
-                    prefs.edit { putInt(KEY_N_TOKENS, count) }
+                set(nTokens) {
+                    _nTokens.intValue = nTokens
+                    prefs.edit { putInt(KEY_N_TOKENS, nTokens) }
                 }
+
+    private var inventory = mapOf<String, Int>()
 
     fun init(prefs: SharedPreferences) {
         this.prefs = prefs
 
+        _idAccount.intValue = prefs.getInt(KEY_ID_ACCOUNT, 0)
+
         _nTokens.intValue = prefs.getInt(KEY_N_TOKENS, 0)
+        inventory = Json.decodeFromString<Map<String, Int>>(prefs.getString(KEY_INVENTORY, "{}")!!)
+    }
+
+    fun inventoryGet(): ImmutableMap<String, Int> {
+        return inventory.toImmutableMap()
+    }
+
+    fun inventoryUpdateOrInsert(k: String, v: Int) {
+        inventory += k to v
+        prefs.edit { putString(KEY_INVENTORY, Json.encodeToString(inventory)) }
     }
 }
 

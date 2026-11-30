@@ -11,6 +11,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,12 +28,22 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import app.gdt.csgocaseopeningsim.managers.MLS
+import app.gdt.csgocaseopeningsim.models.ModelHome
 import app.gdt.csgocaseopeningsim.ui.components.BannerTokens
+import app.gdt.csgocaseopeningsim.utils.ModelState
+import kotlinx.coroutines.launch
 import kotlin.random.Random
 
 @Composable
 fun ScreenHome() {
+    val model: ModelHome = viewModel()
+    val modelState by model.state.collectAsStateWithLifecycle()
+
+    val scopeAdd = rememberCoroutineScope()
+
     Random(128909)
 
     var isVisible by remember { mutableStateOf(true) }
@@ -50,7 +61,9 @@ fun ScreenHome() {
 
         CompositionLocalProvider(LocalRippleConfiguration provides null) {
             Button(onClick = { MLS.nTokens++; isVisible = !isVisible },
-                Modifier.weight(1f).fillMaxWidth(),
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
                 shape = RectangleShape,
                 colors = ButtonColors(
                     Color(0xAAFFFFFF),
@@ -78,8 +91,22 @@ fun ScreenHome() {
         }
 
         Spacer(Modifier.height(6.dp))
-        Button({ MLS.nTokens = 0; }) {
-            Text("Open")
+        Row {
+            Button({ MLS.nTokens = 0 }) {
+                Text("Open")
+            }
+
+            Button(
+                enabled = modelState == ModelState.Success,
+
+                onClick = {
+                    scopeAdd.launch {
+                        model.addSkin(model.skins.random().id)
+                    }
+                }
+            ) {
+                Text("Random Weapon")
+            }
         }
 
     }

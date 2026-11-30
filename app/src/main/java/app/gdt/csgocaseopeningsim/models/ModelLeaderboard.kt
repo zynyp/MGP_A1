@@ -30,9 +30,9 @@ class ModelLeaderboard : ViewModel() {
     suspend fun load() {
         _state.value = ModelState.Loading
 
-        when (val res = APISupabase.getAccounts()) {
+        when (val res = APISupabase.getAllTokensSpent()) {
             is MNSuccess -> {
-                rankings = res.data.associate { it.username to it.tokens_spent }
+                rankings = res.data.entries.associate { it.value.first to it.value.second }
             }
 
             is MNError -> { _state.value = ModelState.Failure(res); return }
