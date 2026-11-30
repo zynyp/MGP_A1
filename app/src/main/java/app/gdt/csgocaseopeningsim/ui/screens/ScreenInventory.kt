@@ -422,8 +422,9 @@ fun ItemDescription(name: String, description: String, textRarity: String, color
             Text(
                 AnnotatedString.fromHtml(
                     description
-                        .replace("\\n", "<br />")
-                        .replace( "\n", "<br />")
+                        .replace( "\\n", "<br />")
+                        .replace(  "\n", "<br />")
+                        .replace("\\\"",     "\"")
                 ),
 
                 modifier = Modifier.padding(horizontal = 14.dp)
