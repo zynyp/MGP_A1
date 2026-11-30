@@ -18,11 +18,8 @@ import app.gdt.csgocaseopeningsim.managers.MR
 
 import app.gdt.csgocaseopeningsim.utils.ModelState
 
-class ModelHome() : ViewModel() {
+class ModelHome : ViewModel() {
     lateinit var skins: List<APICSGO.Skin> private set
-
-    var isLoggedIn: Boolean = false
-        private set
 
     private val _state = MutableStateFlow<ModelState>(ModelState.Loading)
             val  state = _state.asStateFlow()
@@ -36,16 +33,29 @@ class ModelHome() : ViewModel() {
     suspend fun load() {
         _state.value = ModelState.Loading
 
+        val idAccount = MLS.idAccount
+
         val resSkins = APICSGO.getSkins()
         if (resSkins !is MNSuccess) { _state.value = ModelState.Failure(resSkins as MNError); return }
 
         skins = resSkins.data
+
+        if (idAccount != 0) {
+            val resAccount = APISupabase.getAccountInfo(idAccount)
+
+            if (resAccount is MNSuccess) {
+                APISupabase.updateInventory(idAccount, resAccount.data.inventory + MLS.inventoryGet())
+                MLS.inventoryClear()
+            }
+        }
 
         _state.value = ModelState.Success
     }
 
     suspend fun addSkin(idSkin: String) {
         val idAccount = MLS.idAccount
+
+        var isLoggedIn: Boolean
 
         val inventory =
             (if (idAccount == 0) {

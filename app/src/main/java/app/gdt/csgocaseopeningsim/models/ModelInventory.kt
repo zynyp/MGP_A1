@@ -19,7 +19,7 @@ import app.gdt.csgocaseopeningsim.managers.MR
 
 import app.gdt.csgocaseopeningsim.utils.ModelState
 
-class ModelInventory() : ViewModel() {
+class ModelInventory : ViewModel() {
     lateinit var inventory: Map<String, Map<APICSGO.Skin, Int>> private set
 
     lateinit var categories: Map<String,         String> private set
@@ -60,6 +60,7 @@ class ModelInventory() : ViewModel() {
                 .entries.groupBy { it.key.category.name }
                 .mapValues { (_, skins) ->
                     skins
+                        .sortedBy { rarities.keys.indexOf(it.key.rarity.id) }
                         .map { it.toPair() }
                         .associate { it }
                 }

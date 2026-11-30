@@ -53,6 +53,11 @@ object ManagerLocalStorage {
         inventory += k to v
         prefs.edit { putString(KEY_INVENTORY, Json.encodeToString(inventory)) }
     }
+
+    fun inventoryClear() {
+        inventory = emptyMap()
+        prefs.edit { putString(KEY_INVENTORY, Json.encodeToString(inventory)) }
+    }
 }
 
 typealias MLS = ManagerLocalStorage
