@@ -14,18 +14,18 @@ import app.gdt.csgocaseopeningsim.apis.APISupabase
 import app.gdt.csgocaseopeningsim.managers.MLS
 import app.gdt.csgocaseopeningsim.managers.MNSuccess
 import app.gdt.csgocaseopeningsim.managers.MNError
+import app.gdt.csgocaseopeningsim.managers.MR
 
 import app.gdt.csgocaseopeningsim.utils.ModelState
 
-class ModelHome : ViewModel() {
-    lateinit var     skins: List<APICSGO.Skin> private set
-    lateinit var inventory: Map<String, Int> private set
+class ModelHome() : ViewModel() {
+    lateinit var skins: List<APICSGO.Skin> private set
 
     var isLoggedIn: Boolean = false
         private set
 
     private val _state = MutableStateFlow<ModelState>(ModelState.Loading)
-    val  state = _state.asStateFlow()
+            val  state = _state.asStateFlow()
 
     init {
         viewModelScope.launch {
@@ -36,15 +36,19 @@ class ModelHome : ViewModel() {
     suspend fun load() {
         _state.value = ModelState.Loading
 
-        val idAccount = MLS.idAccount
-
         val resSkins = APICSGO.getSkins()
-        if (resSkins !is MNSuccess) { _state.value = ModelState.Failure(resSkins       as MNError); return }
+        if (resSkins !is MNSuccess) { _state.value = ModelState.Failure(resSkins as MNError); return }
 
         skins = resSkins.data
 
-        inventory =
-            if (idAccount == 0) {
+        _state.value = ModelState.Success
+    }
+
+    suspend fun addSkin(idSkin: String) {
+        val idAccount = MLS.idAccount
+
+        val inventory =
+            (if (idAccount == 0) {
                 isLoggedIn = false
                 MLS.inventoryGet()
             } else {
@@ -54,17 +58,13 @@ class ModelHome : ViewModel() {
 
                 if (resAccount is MNSuccess) resAccount.data.inventory
                 else MLS.inventoryGet()
-            }
+            }).toMutableMap()
 
-        _state.value = ModelState.Success
-    }
-
-    suspend fun addSkin(idSkin: String) {
         inventory += idSkin to if (inventory.containsKey(idSkin)) inventory[idSkin]!! + 1 else 1
-
-        val idAccount = MLS.idAccount
 
         if (isLoggedIn) APISupabase.updateInventory(idAccount, inventory)
         else MLS.inventoryUpdateOrInsert(idSkin, inventory[idSkin]!!)
+
+        MR.markStale()
     }
 }

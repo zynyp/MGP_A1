@@ -7,31 +7,37 @@ import kotlinx.coroutines.launch
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 
 import app.gdt.csgocaseopeningsim.apis.APICSGO
+import app.gdt.csgocaseopeningsim.apis.APISupabase
+import app.gdt.csgocaseopeningsim.managers.MLS
 
 import app.gdt.csgocaseopeningsim.managers.MNSuccess
 import app.gdt.csgocaseopeningsim.managers.MNError
+import app.gdt.csgocaseopeningsim.managers.MR
 
 import app.gdt.csgocaseopeningsim.utils.ModelState
 
-class ModelInventory : ViewModel() {
-    lateinit var skins: Map<String, List<APICSGO.Skin>> private set
+class ModelInventory() : ViewModel() {
+    lateinit var inventory: Map<String, Map<APICSGO.Skin, Int>> private set
 
     lateinit var categories: Map<String,         String> private set
     lateinit var   rarities: Map<String, APICSGO.Rarity> private set
 
     private val _state = MutableStateFlow<ModelState>(ModelState.Loading)
-    val  state = _state.asStateFlow()
+            val  state = _state.asStateFlow()
 
     init {
         viewModelScope.launch {
-            load()
+            MR.versionInventory.collectLatest { load() }
         }
     }
 
     suspend fun load() {
         _state.value = ModelState.Loading
+
+        val idAccount = MLS.idAccount
 
         val resSkins       = APICSGO.getSkins()
         if (resSkins       !is MNSuccess) { _state.value = ModelState.Failure(resSkins       as MNError); return }
@@ -42,14 +48,21 @@ class ModelInventory : ViewModel() {
         categories = resBaseWeapons.data.associate { it.category.id to it.category.name }
           rarities = resSkins      .data.associate { it.  rarity.id to it.rarity        }
 
-        skins =
-            resSkins.data
-                .groupBy { it.category.name }
+        inventory =
+            (if (idAccount == 0) MLS.inventoryGet()
+            else {
+                val resAccount = APISupabase.getAccountInfo(idAccount)
 
-                .entries.sortedBy { categories.values.indexOf(it.key) }
-                .map { (nameCategory, skins) -> Pair(nameCategory, skins.sortedBy { rarities.keys.indexOf(it.rarity.id) }) }
-
-                .associate { it }
+                if (resAccount is MNSuccess) resAccount.data.inventory
+                else MLS.inventoryGet()
+            })
+                .mapKeys { resSkins.data.find { skin -> skin.id == it.key }!! }
+                .entries.groupBy { it.key.category.name }
+                .mapValues { (_, skins) ->
+                    skins
+                        .map { it.toPair() }
+                        .associate { it }
+                }
 
         _state.value = ModelState.Success
     }

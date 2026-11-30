@@ -224,17 +224,20 @@ fun ScreenInventory() {
                 ) {
                     var hasNothing = true
 
-                    model.skins.forEach { (nameCategory, skins) ->
+                    model.inventory.forEach { (nameCategory, skins) ->
                         if (filterIdCategory != null && nameCategory != model.categories[filterIdCategory]) return@forEach
 
-                        val skinsQualified = skins.filter { filterIdRarity == null || it.rarity.id == filterIdRarity }
+                        val skinsQualified = skins.filter { filterIdRarity == null || it.key.rarity.id == filterIdRarity }
                         if (skinsQualified.isEmpty()) return@forEach
 
                         hasNothing = false
 
                         stickyHeader { ItemCategory(nameCategory) }
-                        items(skinsQualified) {
-                            ItemDisplay(it.name, it.description, 1, it.image, it.rarity.name, Color(it.rarity.color.toColorInt()))
+                        items(
+                            items = skinsQualified.toList(),
+                            key = { (skin, _) -> skin.id }
+                        ) { (skin, count) ->
+                            ItemDisplay(skin.name, skin.description, count, skin.image, skin.rarity.name, Color(skin.rarity.color.toColorInt()))
                         }
 
                         item(
