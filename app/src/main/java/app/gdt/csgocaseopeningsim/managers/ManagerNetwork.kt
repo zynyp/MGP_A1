@@ -3,6 +3,8 @@ package app.gdt.csgocaseopeningsim.managers
 import java.net.HttpURLConnection
 import java.net.URI
 
+import java.io.OutputStreamWriter
+
 import java.net.MalformedURLException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
@@ -57,8 +59,17 @@ object ManagerNetwork {
         }
     }
 
-    suspend fun fetchText(url: URI, method: String = "GET", headers: List<Pair<String, String>> = emptyList()): Result<String> = withContext(Dispatchers.IO) {
-        val res = createConnection(url, method, headers)
+    suspend fun fetchHeaders(url: URI, method: String = "GET", body: String? = null, headers: List<Pair<String, String>> = emptyList()): Result<Map<String, List<String>>> = withContext(Dispatchers.IO) {
+        val res = createConnection(url, method, body, headers)
+        if (res !is Result.Success<HttpURLConnection>) return@withContext res as Result.Error
+
+        val connection = res.data
+
+        return@withContext Result.Success(connection.headerFields)
+    }
+
+    suspend fun fetchText(url: URI, method: String = "GET", body: String? = null, headers: List<Pair<String, String>> = emptyList()): Result<String> = withContext(Dispatchers.IO) {
+        val res = createConnection(url, method, body, headers)
         if (res !is Result.Success<HttpURLConnection>) return@withContext res as Result.Error
 
         val connection = res.data
@@ -70,14 +81,14 @@ object ManagerNetwork {
     }
 
     @OptIn(ExperimentalSerializationApi::class)
-    suspend inline fun<reified T> fetchJSON(url: URI, method: String = "GET", headers: List<Pair<String, String>> = emptyList()): Result<T> = withContext(Dispatchers.IO) {
-        val res = createConnection(url, method, headers)
+    suspend inline fun<reified T> fetchJSON(url: URI, method: String = "GET", body: String? = null, headers: List<Pair<String, String>> = emptyList()): Result<T> = withContext(Dispatchers.IO) {
+        val res = createConnection(url, method, body, headers)
         if (res !is Result.Success<HttpURLConnection>) return@withContext res as Result.Error
 
         val connection = res.data
 
         return@withContext (
-            when (val res = fetchText(url, method, headers)) {
+            when (val res = fetchText(url, method, body, headers)) {
                 is Result.Success ->
                     try { Result.Success(JSON.decodeFromStream(connection.getInputStream())) }
                     catch (e: SerializationException) { Result.Error.JSONGeneric(e.message ?: "JSON deserialization failed") }
@@ -87,18 +98,29 @@ object ManagerNetwork {
         )
     }
 
-    suspend fun createConnection(url: URI, method: String = "GET", headers: List<Pair<String, String>> = emptyList()): Result<HttpURLConnection> = withContext(Dispatchers.IO) {
+    @Suppress("HighComplexityLevel")
+    suspend fun createConnection(url: URI, method: String = "GET", body: String? = null, headers: List<Pair<String, String>> = emptyList()): Result<HttpURLConnection> = withContext(Dispatchers.IO) {
+        val isPATCH = method == "PATCH"
+
         var connection: HttpURLConnection?
 
         try {
             connection = url.toURL().openConnection() as HttpURLConnection
             connection.apply {
-                requestMethod = method
+                requestMethod = if (isPATCH) "POST" else method
+                if (isPATCH) setRequestProperty("X-HTTP-Method-Override", "PATCH")
 
                 connectTimeout = MS_TIMEOUT
                 readTimeout = MS_TIMEOUT
 
                 for ((k, v) in headers) setRequestProperty(k, v)
+            }
+
+            if (body != null) {
+                OutputStreamWriter(connection.getOutputStream(), Charsets.UTF_8).use { writer ->
+                    writer.write(body)
+                    writer.flush()
+                }
             }
 
             when (val code = connection.responseCode) {
