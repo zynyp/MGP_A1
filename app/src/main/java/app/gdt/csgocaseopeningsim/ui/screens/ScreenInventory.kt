@@ -4,6 +4,9 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.Text
 import androidx.compose.material3.Button
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedSecureTextField
 
 import androidx.compose.material3.Icon
 import androidx.compose.material3.CircularProgressIndicator
@@ -26,8 +29,13 @@ import androidx.compose.material3.MaterialTheme
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Error
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextObfuscationMode
+
 import androidx.compose.ui.window.DialogProperties
 
 import androidx.compose.ui.window.DialogWindowProvider
@@ -79,6 +87,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 
+import androidx.compose.foundation.text.input.rememberTextFieldState
+
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.fromHtml
 
@@ -86,6 +96,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
 
 import androidx.core.content.ContextCompat
 import androidx.compose.ui.platform.LocalContext
@@ -104,6 +115,8 @@ import coil3.request.SuccessResult
 import coil3.request.ErrorResult
 
 import coil3.annotation.ExperimentalCoilApi
+
+import at.favre.lib.crypto.bcrypt.BCrypt
 
 import app.gdt.csgocaseopeningsim.R
 
@@ -162,6 +175,8 @@ fun ScreenInventory() {
 
                 is ModelState.Success -> {
                     Spacer(Modifier.height(12.dp))
+
+                    LoginPanel(model.isLoggedIn)
 
                     LazyRow {
                         item { TabFilter("All", isOutlined = filterIdCategory == null, onClick = { filterIdCategory = null }) }
@@ -452,6 +467,71 @@ fun ItemDescription(name: String, description: String, textRarity: String, color
     }
 }
 
+@Suppress("HighComplexityLevel")
+@Composable
+fun LoginPanel(isLoggedIn: Boolean, onLogin: (username: String, passwordHash: String) -> Unit = { _, _ -> }) {
+    if (isLoggedIn) {
+
+    } else {
+        val stateUsername = rememberTextFieldState(initialText = "")
+        val statePassword = rememberTextFieldState(initialText = "")
+
+        var showPassword by rememberSaveable { mutableStateOf(false) }
+
+        Column(
+            Modifier.fillMaxWidth(),
+
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            OutlinedTextField(
+                state = stateUsername,
+
+                      label = { Text("Username") },
+                placeholder = { Text("Username", style = MaterialTheme.typography.titleMedium) },
+
+                lineLimits = TextFieldLineLimits.SingleLine
+            )
+
+            OutlinedSecureTextField(
+                state = statePassword,
+
+                      label = { Text("Password") },
+                placeholder = { Text("Password", style = MaterialTheme.typography.titleMedium) },
+
+                textObfuscationMode =
+                    if (showPassword) TextObfuscationMode.Visible
+                    else              TextObfuscationMode.RevealLastTyped,
+
+                trailingIcon = {
+                    IconButton(onClick = { showPassword = !showPassword }) {
+                        Icon(
+                            imageVector =
+                                if (showPassword) Icons.Default.Visibility
+                                else              Icons.Default.VisibilityOff,
+
+                            contentDescription =
+                                if (showPassword)   "Hide password"
+                                else              "Reveal password"
+                        )
+                    }
+                }
+            )
+
+            Spacer(Modifier.height(6.dp))
+
+            Button(
+                modifier = Modifier.,
+                onClick = {
+                    onLogin(stateUsername.text.toString(), BCrypt.withDefaults().hashToString(12, statePassword.text.toString().toCharArray()))
+                }
+            ) {
+                Text("S")
+            }
+        }
+    }
+}
+
 @Composable
 fun ItemCategory(name: String) {
     Column {
@@ -576,6 +656,18 @@ fun ItemDescriptionPreview() {
                 "triston.png"
             )
         }
+    }
+}
+
+@Preview
+@Composable
+fun LoginPanelPreview() {
+    ThemeMain {
+        LoginPanel(false)
+
+        Spacer(Modifier.height(14.dp))
+
+        LoginPanel(true)
     }
 }
 

@@ -20,6 +20,9 @@ import app.gdt.csgocaseopeningsim.managers.MR
 import app.gdt.csgocaseopeningsim.utils.ModelState
 
 class ModelInventory : ViewModel() {
+    var isLoggedIn: Boolean = false
+        private set
+
     lateinit var inventory: Map<String, Map<APICSGO.Skin, Int>> private set
 
     lateinit var categories: Map<String,         String> private set
@@ -49,9 +52,13 @@ class ModelInventory : ViewModel() {
           rarities = resSkins      .data.associate { it.  rarity.id to it.rarity        }
 
         inventory =
-            (if (idAccount == 0) MLS.inventoryGet()
-            else {
+            (if (idAccount == 0) {
+                isLoggedIn = false
+                MLS.inventoryGet()
+            } else {
                 val resAccount = APISupabase.getAccountInfo(idAccount)
+
+                isLoggedIn = resAccount is MNSuccess
 
                 if (resAccount is MNSuccess) resAccount.data.inventory
                 else MLS.inventoryGet()

@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.font.FontWeight
 
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 import androidx.compose.ui.res.painterResource
 
@@ -57,10 +58,13 @@ fun BannerTokens() {
         Text(
             "${MLS.nTokens}",
 
-            color = Color.White,
+            modifier = Modifier.padding(top = 4.dp),
 
             style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Black
+            fontWeight = FontWeight.Black,
+            lineHeight = 1.sp,
+
+            color = Color.White
         )
     }
 }

@@ -60,6 +60,7 @@ dependencies {
 
     implementation(libs.androidx.appcompat)
 
+    implementation(libs.favre.bcrypt)
     implementation(libs.serialization.json)
 
     implementation(libs.ui.tooling.preview)
