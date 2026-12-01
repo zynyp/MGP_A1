@@ -52,18 +52,17 @@ class ModelInventory : ViewModel() {
         categories = resBaseWeapons.data.associate { it.category.id to it.category.name }
           rarities = resSkins      .data.associate { it.  rarity.id to it.rarity        }
 
+        val inventoryBasic = MLS.inventoryGet().toMutableMap()
+        if (idAccount == 0) isLoggedIn = false
+        else {
+            val resAccount = APISupabase.getAccountInfo(idAccount)
+
+            isLoggedIn = resAccount is MNSuccess
+            if (resAccount is MNSuccess) inventoryBasic += resAccount.data.inventory
+        }
+
         inventory =
-            (if (idAccount == 0) {
-                isLoggedIn = false
-                MLS.inventoryGet()
-            } else {
-                val resAccount = APISupabase.getAccountInfo(idAccount)
-
-                isLoggedIn = resAccount is MNSuccess
-
-                if (resAccount is MNSuccess) resAccount.data.inventory
-                else MLS.inventoryGet()
-            })
+            inventoryBasic
                 .mapKeys { resSkins.data.find { skin -> skin.id == it.key }!! }
                 .entries.groupBy { it.key.category.name }
                 .entries.sortedBy { categories.values.indexOf(it.key) }

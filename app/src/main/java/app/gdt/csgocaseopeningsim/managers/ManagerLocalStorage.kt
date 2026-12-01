@@ -61,14 +61,31 @@ object ManagerLocalStorage {
         return inventory.toImmutableMap()
     }
 
-    fun inventoryUpdateOrInsert(k: String, v: Int) {
+    fun inventoryUpdateOrInsert(k: String, v: Int): Boolean {
+        val hasInserted = !inventory.containsKey(k)
+
         inventory += k to v
         prefs.edit { putString(KEY_INVENTORY, Json.encodeToString(inventory)) }
+
+        return hasInserted
     }
 
-    fun inventoryClear() {
+    fun inventoryRemove(k: String): Boolean {
+        val hasKey = inventory.containsKey(k)
+
+        inventory -= k
+        prefs.edit { putString(KEY_INVENTORY, Json.encodeToString(inventory)) }
+
+        return hasKey
+    }
+
+    fun inventoryClear(): Boolean {
+        val hasItems = inventory.isNotEmpty()
+
         inventory = emptyMap()
         prefs.edit { putString(KEY_INVENTORY, Json.encodeToString(inventory)) }
+
+        return hasItems
     }
 }
 
