@@ -1,19 +1,12 @@
 package app.gdt.csgocaseopeningsim.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.LinearOutSlowInEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideIn
 import androidx.compose.animation.slideOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.rememberScrollableState
-import androidx.compose.foundation.gestures.scrollBy
-import androidx.compose.foundation.gestures.scrollable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -47,10 +40,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import app.gdt.csgocaseopeningsim.apis.APICSGO
 import app.gdt.csgocaseopeningsim.managers.MLS
 import app.gdt.csgocaseopeningsim.models.ModelHome
-import app.gdt.csgocaseopeningsim.ui.components.BannerTokens
+import app.gdt.csgocaseopeningsim.ui.components.CounterTokens
 import app.gdt.csgocaseopeningsim.ui.components.ImageTrimmed
 import app.gdt.csgocaseopeningsim.utils.ModelState
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import kotlin.random.Random
@@ -98,7 +90,18 @@ fun ScreenHome() {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        BannerTokens()
+        Row(
+            Modifier
+                .padding(
+                    top = 12.dp,
+                    bottom =  6.dp
+                )
+                .fillMaxWidth(),
+
+            horizontalArrangement = Arrangement.End
+        ) {
+            CounterTokens(MLS.nTokens, Modifier.padding(end = 18.dp))
+        }
 
         Spacer(Modifier.height(8.dp))
 

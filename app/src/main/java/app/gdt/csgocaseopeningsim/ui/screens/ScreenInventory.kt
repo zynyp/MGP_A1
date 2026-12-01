@@ -123,7 +123,9 @@ import app.gdt.csgocaseopeningsim.models.ModelInventory
 
 import app.gdt.csgocaseopeningsim.managers.MNError
 
+import app.gdt.csgocaseopeningsim.ui.components.CounterTokens
 import app.gdt.csgocaseopeningsim.ui.components.ImageTrimmed
+
 import app.gdt.csgocaseopeningsim.ui.theme.ThemeMain
 
 import app.gdt.csgocaseopeningsim.utils.ModelState
@@ -614,7 +616,44 @@ fun LoginPanel(accountInfo: APISupabase.Account?, modifier: Modifier = Modifier,
             modifier = modifier,
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
+            Row(
+                modifier =
+                    Modifier
+                        .padding(horizontal = 8.dp)
+                        .fillMaxWidth(),
 
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "Username: ${accountInfo.username}",
+
+                    modifier =
+                        Modifier
+                            .weight(1.0f)
+                            .padding(top = 4.dp),
+
+                    style = MaterialTheme.typography.titleMedium,
+                    color = Color.White
+                )
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "Spent",
+
+                        modifier =
+                            Modifier
+                                .padding(
+                                    top = 4.dp,
+                                    end = 6.dp
+                                ),
+
+                        style = MaterialTheme.typography.titleMedium,
+                        color = Color.White
+                    )
+
+                    CounterTokens(accountInfo.tokens_spent)
+                }
+            }
 
             Spacer(Modifier.height(8.dp))
 
@@ -761,7 +800,13 @@ fun LoginPanelPreview() {
     ThemeMain {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             @Suppress("SpellCheckingInspection")
-            LoginPanel(null, errMsg = "I love gooning")
+            LoginPanel(
+                null,
+
+                modifier = Modifier.fillMaxWidth(),
+
+                errMsg = "I love gooning"
+            )
 
             @Suppress("SpellCheckingInspection")
             LoginPanel(
@@ -773,6 +818,8 @@ fun LoginPanelPreview() {
                     tokens_spent = 100,
                     inventory = emptyMap()
                 ),
+
+                modifier = Modifier.fillMaxWidth(),
 
                 errMsg = "I love gooning"
             )
