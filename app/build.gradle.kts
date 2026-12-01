@@ -43,6 +43,8 @@ android {
 }
 
 dependencies {
+    implementation("androidx.paging:paging-compose:3.3.2") // Check for latest 3.x version
+
     implementation(libs.kotlinx.collections.immutable)
 
     implementation(platform(libs.androidx.compose.bom))
