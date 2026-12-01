@@ -6,6 +6,7 @@ import kotlinx.serialization.Serializable
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import kotlinx.serialization.json.encodeToJsonElement
 
 import at.favre.lib.crypto.bcrypt.BCrypt
@@ -89,7 +90,7 @@ object APISupabase {
         return MNSuccess(Unit)
     }
 
-    suspend fun tryLogin(username: String, password: String): MNResult<Int> {
+    suspend fun tryLoginOrRegister(username: String, password: String): MNResult<Int> {
         @Serializable
         data class IdAndPasswordHash(
             val id: Int,
@@ -108,7 +109,28 @@ object APISupabase {
         )
 
         if (resIdAndPasswordHash !is MNSuccess) return resIdAndPasswordHash as MNError
-        if (resIdAndPasswordHash.data.isEmpty()) MNError("Unable to log into your account")
+        if (resIdAndPasswordHash.data.isEmpty()) {
+            val resAccountInfo = MN.fetchJSON<List<Account>>(
+                URL_ACCOUNTS,
+
+                method = "POST",
+                body =
+                    buildJsonObject {
+                        put("username", username as String?)
+                        put("password_hash", BCrypt.withDefaults().hashToString(12, password.toCharArray()))
+                    }.toString(),
+
+                headers = HEADERS + listOf(
+                    "Content-Type" to "application/json",
+                    "Prefer" to "return=representation"
+                )
+            )
+
+            if (resAccountInfo !is MNSuccess) return resAccountInfo as MNError
+            if (resAccountInfo.data.isEmpty()) return MNError("Unable to register an account")
+
+            return MNSuccess(resAccountInfo.data[0].id)
+        }
 
         val arePasswordsIdentical = BCrypt.verifyer().verify(password.toCharArray(), resIdAndPasswordHash.data[0].password_hash).verified
 
@@ -117,10 +139,6 @@ object APISupabase {
             else                       MNError  ("Unable to log into your account")
         )
     }
-
-//    suspend fun tryRegister(username: String, password: String): MNResult<Account> {
-//        BCrypt.withDefaults().hashToString(12, password.toCharArray())
-//    }
 
     suspend fun doesAccountExists(id: Int): MNResult<Boolean> {
         val res = MN.fetchHeaders(

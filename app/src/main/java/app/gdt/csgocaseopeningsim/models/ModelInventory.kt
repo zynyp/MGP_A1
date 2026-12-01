@@ -11,8 +11,8 @@ import kotlinx.coroutines.flow.collectLatest
 
 import app.gdt.csgocaseopeningsim.apis.APICSGO
 import app.gdt.csgocaseopeningsim.apis.APISupabase
-import app.gdt.csgocaseopeningsim.managers.MLS
 
+import app.gdt.csgocaseopeningsim.managers.MLS
 import app.gdt.csgocaseopeningsim.managers.MNSuccess
 import app.gdt.csgocaseopeningsim.managers.MNError
 import app.gdt.csgocaseopeningsim.managers.MNResult
@@ -21,7 +21,7 @@ import app.gdt.csgocaseopeningsim.managers.MR
 import app.gdt.csgocaseopeningsim.utils.ModelState
 
 class ModelInventory : ViewModel() {
-    var isLoggedIn: Boolean = false
+    var accountInfo: APISupabase.Account? = null
         private set
 
     lateinit var inventory: Map<String, Map<APICSGO.Skin, Int>> private set
@@ -53,12 +53,14 @@ class ModelInventory : ViewModel() {
           rarities = resSkins      .data.associate { it.  rarity.id to it.rarity        }
 
         val inventoryBasic = MLS.inventoryGet().toMutableMap()
-        if (idAccount == 0) isLoggedIn = false
+
+        if (idAccount == 0) accountInfo = null
         else {
             val resAccount = APISupabase.getAccountInfo(idAccount)
-
-            isLoggedIn = resAccount is MNSuccess
-            if (resAccount is MNSuccess) inventoryBasic += resAccount.data.inventory
+            if (resAccount is MNSuccess) {
+                accountInfo = resAccount.data
+                inventoryBasic += resAccount.data.inventory
+            } else accountInfo = null
         }
 
         inventory =
@@ -79,7 +81,7 @@ class ModelInventory : ViewModel() {
     }
 
     suspend fun login(username: String, passwordHash: String): MNResult<Int> {
-        val res = APISupabase.tryLogin(username, passwordHash)
+        val res = APISupabase.tryLoginOrRegister(username, passwordHash)
         if (res !is MNSuccess) return res as MNError
 
         val idAccount = res.data
