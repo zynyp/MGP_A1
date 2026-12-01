@@ -116,11 +116,11 @@ import coil3.request.ErrorResult
 
 import coil3.annotation.ExperimentalCoilApi
 
-import at.favre.lib.crypto.bcrypt.BCrypt
-
 import app.gdt.csgocaseopeningsim.R
 
+import app.gdt.csgocaseopeningsim.apis.APISupabase
 import app.gdt.csgocaseopeningsim.models.ModelInventory
+
 import app.gdt.csgocaseopeningsim.managers.MNError
 
 import app.gdt.csgocaseopeningsim.ui.components.ImageTrimmed
@@ -146,10 +146,8 @@ fun ScreenInventory() {
         Text(
             "Inventory",
 
-            modifier =
-                Modifier
-                    .padding(top = 12.dp)
-                    .fillMaxWidth(),
+            modifier = Modifier.padding(top = 12.dp)
+                .fillMaxWidth(),
 
             textAlign = TextAlign.Center,
 
@@ -184,15 +182,18 @@ fun ScreenInventory() {
                     Spacer(Modifier.height(12.dp))
 
                     LoginPanel(
-                        model.isLoggedIn,
+                        model.accountInfo,
 
                         modifier = Modifier.align(Alignment.CenterHorizontally),
                         msgErrLogin,
 
-                        onLogin = { username, passwordHash ->
+                        onLogin = { username, password ->
                             scopeAction.launch {
-                                val res = model.login(username, passwordHash)
-                                if (res is MNError) msgErrLogin = res.err
+                                val res = model.login(username, password)
+
+                                msgErrLogin =
+                                    if (res is MNError) res.err
+                                    else ""
                             }
                         },
 
@@ -496,10 +497,8 @@ fun ItemDescription(name: String, description: String, textRarity: String, color
 
 @Suppress("HighComplexityLevel")
 @Composable
-fun LoginPanel(isLoggedIn: Boolean, modifier: Modifier = Modifier, errMsg: String = "", onLogin: (username: String, passwordHash: String) -> Unit = { _, _ -> }, onLogout: () -> Unit = {}) {
-    if (isLoggedIn) {
-        Text("uds")
-    } else {
+fun LoginPanel(accountInfo: APISupabase.Account?, modifier: Modifier = Modifier, errMsg: String = "", onLogin: (username: String, password: String) -> Unit = { _, _ -> }, onLogout: () -> Unit = {}) {
+    if (accountInfo == null) {
         val stateUsername = rememberTextFieldState(initialText = "")
         val statePassword = rememberTextFieldState(initialText = "")
 
@@ -604,10 +603,26 @@ fun LoginPanel(isLoggedIn: Boolean, modifier: Modifier = Modifier, errMsg: Strin
             Button(
                 modifier = Modifier.align(Alignment.CenterHorizontally),
                 onClick = {
-                    onLogin(stateUsername.text.toString(), BCrypt.withDefaults().hashToString(12, statePassword.text.toString().toCharArray()))
+                    onLogin(stateUsername.text.toString(), statePassword.text.toString())
                 }
             ) {
-                Text("Login")
+                Text("Login/Register")
+            }
+        }
+    } else {
+        Column(
+            modifier = modifier,
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+
+
+            Spacer(Modifier.height(8.dp))
+
+            Button(
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+                onClick = onLogout
+            ) {
+                Text("Log Out")
             }
         }
     }
@@ -746,10 +761,21 @@ fun LoginPanelPreview() {
     ThemeMain {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             @Suppress("SpellCheckingInspection")
-            LoginPanel(false, errMsg = "I love gooning")
+            LoginPanel(null, errMsg = "I love gooning")
 
             @Suppress("SpellCheckingInspection")
-            LoginPanel( true, errMsg = "I love gooning")
+            LoginPanel(
+                APISupabase.Account(
+                    id = 0,
+
+                    username = "PDF file",
+
+                    tokens_spent = 100,
+                    inventory = emptyMap()
+                ),
+
+                errMsg = "I love gooning"
+            )
         }
     }
 }
