@@ -13,7 +13,9 @@ import androidx.compose.runtime.mutableIntStateOf
 object ManagerLocalStorage {
     private const val KEY_ID_ACCOUNT: String = "id-account"
 
-    private const val KEY_N_TOKENS : String = "token-count"
+    private const val KEY_N_TOKENS      : String =      "token-count"
+    private const val KEY_N_TOKENS_USED : String = "token-used-count"
+
     private const val KEY_INVENTORY: String = "inventory"
 
     private lateinit var prefs: SharedPreferences
@@ -34,6 +36,14 @@ object ManagerLocalStorage {
                     prefs.edit { putInt(KEY_N_TOKENS, nTokens) }
                 }
 
+    private val _nTokensUsed = mutableIntStateOf(0)
+            var  nTokensUsed: Int
+                get() = _nTokensUsed.intValue
+                set(nTokens) {
+                    _nTokensUsed.intValue = nTokens
+                    prefs.edit { putInt(KEY_N_TOKENS_USED, nTokens) }
+                }
+
     private var inventory = mapOf<String, Int>()
 
     fun init(prefs: SharedPreferences) {
@@ -41,7 +51,9 @@ object ManagerLocalStorage {
 
         _idAccount.intValue = prefs.getInt(KEY_ID_ACCOUNT, 0)
 
-        _nTokens.intValue = prefs.getInt(KEY_N_TOKENS, 0)
+        _nTokens    .intValue = prefs.getInt(KEY_N_TOKENS     , 0)
+        _nTokensUsed.intValue = prefs.getInt(KEY_N_TOKENS_USED, 0)
+
         inventory = Json.decodeFromString<Map<String, Int>>(prefs.getString(KEY_INVENTORY, "{}")!!)
     }
 
@@ -49,14 +61,31 @@ object ManagerLocalStorage {
         return inventory.toImmutableMap()
     }
 
-    fun inventoryUpdateOrInsert(k: String, v: Int) {
+    fun inventoryUpdateOrInsert(k: String, v: Int): Boolean {
+        val hasInserted = !inventory.containsKey(k)
+
         inventory += k to v
         prefs.edit { putString(KEY_INVENTORY, Json.encodeToString(inventory)) }
+
+        return hasInserted
     }
 
-    fun inventoryClear() {
+    fun inventoryRemove(k: String): Boolean {
+        val hasKey = inventory.containsKey(k)
+
+        inventory -= k
+        prefs.edit { putString(KEY_INVENTORY, Json.encodeToString(inventory)) }
+
+        return hasKey
+    }
+
+    fun inventoryClear(): Boolean {
+        val hasItems = inventory.isNotEmpty()
+
         inventory = emptyMap()
         prefs.edit { putString(KEY_INVENTORY, Json.encodeToString(inventory)) }
+
+        return hasItems
     }
 }
 

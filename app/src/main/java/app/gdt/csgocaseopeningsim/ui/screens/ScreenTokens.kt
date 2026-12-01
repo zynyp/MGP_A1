@@ -30,8 +30,7 @@ fun ScreenTokens() {
             horizontalAlignment =   Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Text("Tokens Screen", style = MaterialTheme.typography.headlineLarge, color = Color.White)
-            Text("Hello, world!", style = MaterialTheme.typography.bodyLarge    , color = Color.White)
+
         }
     }
 }

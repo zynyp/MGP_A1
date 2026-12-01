@@ -57,24 +57,28 @@ class ModelHome : ViewModel() {
 
         var isLoggedIn: Boolean
 
-        val inventory =
-            (if (idAccount == 0) {
-                isLoggedIn = false
-                MLS.inventoryGet()
-            } else {
-                val resAccount = APISupabase.getAccountInfo(idAccount)
+        val inventory = MLS.inventoryGet().toMutableMap()
+        if (idAccount == 0) isLoggedIn = false
+        else {
+            val resAccount = APISupabase.getAccountInfo(idAccount)
 
-                isLoggedIn = resAccount is MNSuccess
-
-                if (resAccount is MNSuccess) resAccount.data.inventory
-                else MLS.inventoryGet()
-            }).toMutableMap()
+            isLoggedIn = resAccount is MNSuccess
+            if (resAccount is MNSuccess) inventory += resAccount.data.inventory
+        }
 
         inventory += idSkin to if (inventory.containsKey(idSkin)) inventory[idSkin]!! + 1 else 1
 
-        if (isLoggedIn) APISupabase.updateInventory(idAccount, inventory)
-        else MLS.inventoryUpdateOrInsert(idSkin, inventory[idSkin]!!)
-
         MR.markStale()
+
+        val hasInserted = MLS.inventoryUpdateOrInsert(idSkin, inventory[idSkin]!!)
+
+        if (isLoggedIn) {
+            val res = APISupabase.updateInventory(idAccount, inventory)
+
+            if (res is MNSuccess) {
+                if (hasInserted) MLS.inventoryRemove(idSkin)
+                else             MLS.inventoryUpdateOrInsert(idSkin, inventory[idSkin]!! - 1)
+            }
+        }
     }
 }

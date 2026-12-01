@@ -65,6 +65,7 @@ object ManagerNetwork {
 
         val connection = res.data
 
+        connection.disconnect()
         return@withContext Result.Success(connection.headerFields)
     }
 
@@ -107,8 +108,7 @@ object ManagerNetwork {
         try {
             connection = url.toURL().openConnection() as HttpURLConnection
             connection.apply {
-                requestMethod = if (isPATCH) "POST" else method
-                if (isPATCH) setRequestProperty("X-HTTP-Method-Override", "PATCH")
+                requestMethod = method
 
                 connectTimeout = MS_TIMEOUT
                 readTimeout = MS_TIMEOUT
@@ -123,14 +123,20 @@ object ManagerNetwork {
                 }
             }
 
-            when (val code = connection.responseCode) {
-                in 200..299 -> Result.Success(connection)
+            val code = connection.responseCode
+            if (code in 200..299) return@withContext Result.Success(connection)
 
-                401, 403 -> Result.Error.HTTP.Forbidden("HTTP Code $code: ${connection.responseMessage}")
-                404, 410 -> Result.Error.HTTP. NotFound("HTTP Code $code: ${connection.responseMessage}")
+            val contents = connection.errorStream.bufferedReader().use { it.readText() }
+            val resErr = when (code) {
+                401, 403 -> Result.Error.HTTP.Forbidden("HTTP Code $code: ${connection.responseMessage} - $contents")
+                404, 410 -> Result.Error.HTTP. NotFound("HTTP Code $code: ${connection.responseMessage} - $contents")
 
-                else -> Result.Error.HTTP.Generic("HTTP Code $code: ${connection.responseMessage}")
+                else -> Result.Error.HTTP.Generic("HTTP Code $code: ${connection.responseMessage} - $contents")
             }
+
+            connection.disconnect()
+
+            return@withContext resErr
         }
         catch (e: IOException) { exception2Result(e) }
     }

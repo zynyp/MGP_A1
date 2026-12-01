@@ -3,7 +3,13 @@ package app.gdt.csgocaseopeningsim.apis
 import java.net.URI
 
 import kotlinx.serialization.Serializable
+
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.encodeToJsonElement
+
+import at.favre.lib.crypto.bcrypt.BCrypt
 
 import app.gdt.csgocaseopeningsim.managers.MN
 import app.gdt.csgocaseopeningsim.managers.MNError
@@ -69,20 +75,69 @@ object APISupabase {
         if (resAccountInfo !is MNSuccess) return resAccountInfo as MNError
 
         val res = MN.fetchText(
-            URL_ACCOUNTS.addQueryParameters(
-                "id" to "eq.$idAccount",
-
-            ),
+            URL_ACCOUNTS.addQueryParameters("id" to "eq.$idAccount"),
 
             method = "PATCH",
 
-            body = Json.encodeToString(mapOf("inventory" to inventory)),
-            headers = HEADERS
+            body = buildJsonObject { put("inventory", Json.encodeToJsonElement(inventory)) }.toString(),
+            headers = HEADERS + listOf(
+                "Content-Type" to "application/json"
+            )
         )
 
         if (res !is MNSuccess) return res as MNError
 
         return MNSuccess(Unit)
+    }
+
+    suspend fun tryLoginOrRegister(username: String, password: String): MNResult<Int> {
+        @Serializable
+        data class IdAndPasswordHash(
+            val id: Int,
+
+            @Suppress("PropertyName")
+            val password_hash: String
+        )
+
+        val resIdAndPasswordHash = MN.fetchJSON<List<IdAndPasswordHash>>(
+            URL_ACCOUNTS.addQueryParameters(
+                "select" to "id,password_hash",
+                "username" to "eq.$username"
+            ),
+
+            headers = HEADERS
+        )
+
+        if (resIdAndPasswordHash !is MNSuccess) return resIdAndPasswordHash as MNError
+        if (resIdAndPasswordHash.data.isEmpty()) {
+            val resAccountInfo = MN.fetchJSON<List<Account>>(
+                URL_ACCOUNTS,
+
+                method = "POST",
+                body =
+                    buildJsonObject {
+                        put("username", username as String?)
+                        put("password_hash", BCrypt.withDefaults().hashToString(12, password.toCharArray()))
+                    }.toString(),
+
+                headers = HEADERS + listOf(
+                    "Content-Type" to "application/json",
+                    "Prefer" to "return=representation"
+                )
+            )
+
+            if (resAccountInfo !is MNSuccess) return resAccountInfo as MNError
+            if (resAccountInfo.data.isEmpty()) return MNError("Unable to register an account")
+
+            return MNSuccess(resAccountInfo.data[0].id)
+        }
+
+        val arePasswordsIdentical = BCrypt.verifyer().verify(password.toCharArray(), resIdAndPasswordHash.data[0].password_hash).verified
+
+        return (
+            if (arePasswordsIdentical) MNSuccess(resIdAndPasswordHash.data[0].id)
+            else                       MNError  ("Unable to log into your account")
+        )
     }
 
     suspend fun doesAccountExists(id: Int): MNResult<Boolean> {

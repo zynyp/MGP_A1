@@ -130,7 +130,9 @@ fun ScreenInventory() {
         Text(
             "Inventory",
 
-            modifier = Modifier.padding(top = 12.dp)
+            modifier =
+                Modifier
+                    .padding(top = 12.dp)
                     .fillMaxWidth(),
 
             textAlign = TextAlign.Center,
