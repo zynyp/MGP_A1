@@ -3,7 +3,12 @@ package app.gdt.csgocaseopeningsim.apis
 import java.net.URI
 
 import kotlinx.serialization.Serializable
+
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.encodeToJsonElement
+
+import at.favre.lib.crypto.bcrypt.BCrypt
 
 import app.gdt.csgocaseopeningsim.managers.MN
 import app.gdt.csgocaseopeningsim.managers.MNError
@@ -69,15 +74,14 @@ object APISupabase {
         if (resAccountInfo !is MNSuccess) return resAccountInfo as MNError
 
         val res = MN.fetchText(
-            URL_ACCOUNTS.addQueryParameters(
-                "id" to "eq.$idAccount",
-
-            ),
+            URL_ACCOUNTS.addQueryParameters("id" to "eq.$idAccount"),
 
             method = "PATCH",
 
-            body = Json.encodeToString(mapOf("inventory" to inventory)),
-            headers = HEADERS
+            body = buildJsonObject { put("inventory", Json.encodeToJsonElement(inventory)) }.toString(),
+            headers = HEADERS + listOf(
+                "Content-Type" to "application/json"
+            )
         )
 
         if (res !is MNSuccess) return res as MNError
@@ -85,25 +89,38 @@ object APISupabase {
         return MNSuccess(Unit)
     }
 
-    suspend fun tryLogin(username: String, passwordHash: String): MNResult<Account> {
-        val res = MN.fetchJSON<List<Account>>(
-            URL_ACCOUNTS.addQueryParameters(
-                "select" to "id,username,tokens_spent,inventory",
+    suspend fun tryLogin(username: String, password: String): MNResult<Int> {
+        @Serializable
+        data class IdAndPasswordHash(
+            val id: Int,
 
-                     "username" to "eq.$username",
-                "password_hash" to "eq.$passwordHash"
+            @Suppress("PropertyName")
+            val password_hash: String
+        )
+
+        val resIdAndPasswordHash = MN.fetchJSON<List<IdAndPasswordHash>>(
+            URL_ACCOUNTS.addQueryParameters(
+                "select" to "id,password_hash",
+                "username" to "eq.$username"
             ),
 
             headers = HEADERS
         )
 
-        if (res !is MNSuccess) return res as MNError
+        if (resIdAndPasswordHash !is MNSuccess) return resIdAndPasswordHash as MNError
+        if (resIdAndPasswordHash.data.isEmpty()) MNError("Unable to log into your account")
+
+        val arePasswordsIdentical = BCrypt.verifyer().verify(password.toCharArray(), resIdAndPasswordHash.data[0].password_hash).verified
 
         return (
-            if (res.data.isEmpty()) MNError  ("Unable to log into your account")
-            else                    MNSuccess(res.data[0])
+            if (arePasswordsIdentical) MNSuccess(resIdAndPasswordHash.data[0].id)
+            else                       MNError  ("Unable to log into your account")
         )
     }
+
+//    suspend fun tryRegister(username: String, password: String): MNResult<Account> {
+//        BCrypt.withDefaults().hashToString(12, password.toCharArray())
+//    }
 
     suspend fun doesAccountExists(id: Int): MNResult<Boolean> {
         val res = MN.fetchHeaders(

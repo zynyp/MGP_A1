@@ -83,7 +83,7 @@ class ModelInventory : ViewModel() {
         val res = APISupabase.tryLogin(username, passwordHash)
         if (res !is MNSuccess) return res as MNError
 
-        val idAccount = res.data.id
+        val idAccount = res.data
 
         MLS.idAccount = idAccount
         load()
