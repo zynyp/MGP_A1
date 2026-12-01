@@ -4,6 +4,9 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.Text
 import androidx.compose.material3.Button
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedSecureTextField
 
 import androidx.compose.material3.Icon
 import androidx.compose.material3.CircularProgressIndicator
@@ -26,8 +29,13 @@ import androidx.compose.material3.MaterialTheme
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Error
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.material3.OutlinedTextFieldDefaults
+
 import androidx.compose.ui.window.DialogProperties
 
 import androidx.compose.ui.window.DialogWindowProvider
@@ -56,6 +64,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.Alignment
 
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.text.input.TextObfuscationMode
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 
@@ -78,6 +87,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
+
+import androidx.compose.foundation.text.input.rememberTextFieldState
 
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.fromHtml
@@ -107,7 +118,9 @@ import coil3.annotation.ExperimentalCoilApi
 
 import app.gdt.csgocaseopeningsim.R
 
+import app.gdt.csgocaseopeningsim.apis.APISupabase
 import app.gdt.csgocaseopeningsim.models.ModelInventory
+
 import app.gdt.csgocaseopeningsim.managers.MNError
 
 import app.gdt.csgocaseopeningsim.ui.components.ImageTrimmed
@@ -121,19 +134,20 @@ fun ScreenInventory() {
     val model: ModelInventory = viewModel()
     val modelState by model.state.collectAsStateWithLifecycle()
 
+    val scopeAction = rememberCoroutineScope()
     val scopeReload = rememberCoroutineScope()
 
     var filterIdCategory by rememberSaveable { mutableStateOf<String?>(null) }
     var filterIdRarity   by rememberSaveable { mutableStateOf<String?>(null) }
 
+    var msgErrLogin by rememberSaveable { mutableStateOf("") }
+
     Column(Modifier.fillMaxSize()) {
         Text(
             "Inventory",
 
-            modifier =
-                Modifier
-                    .padding(top = 12.dp)
-                    .fillMaxWidth(),
+            modifier = Modifier.padding(top = 12.dp)
+                .fillMaxWidth(),
 
             textAlign = TextAlign.Center,
 
@@ -145,7 +159,7 @@ fun ScreenInventory() {
             Modifier
                 .padding(
                     start = 8.dp,
-                      end = 6.dp
+                    end = 6.dp
                 )
         ) {
             when (val state = modelState) {
@@ -155,13 +169,42 @@ fun ScreenInventory() {
                     Text(
                         "Loading filters...",
 
+                        modifier = Modifier.fillMaxWidth(),
+
                         style = MaterialTheme.typography.titleLarge,
+                        textAlign = TextAlign.Center,
+
                         color = Color.White
                     )
                 }
 
                 is ModelState.Success -> {
                     Spacer(Modifier.height(12.dp))
+
+                    LoginPanel(
+                        model.accountInfo,
+
+                        modifier = Modifier.align(Alignment.CenterHorizontally),
+                        msgErrLogin,
+
+                        onLogin = { username, password ->
+                            scopeAction.launch {
+                                val res = model.login(username, password)
+
+                                msgErrLogin =
+                                    if (res is MNError) res.err
+                                    else ""
+                            }
+                        },
+
+                        onLogout = {
+                            scopeAction.launch {
+                                model.logout()
+                            }
+                        }
+                    )
+
+                    Spacer(Modifier.height(24.dp))
 
                     LazyRow {
                         item { TabFilter("All", isOutlined = filterIdCategory == null, onClick = { filterIdCategory = null }) }
@@ -199,14 +242,14 @@ fun ScreenInventory() {
 
         when (val state = modelState) {
             is ModelState.Loading -> {
-                Spacer(Modifier.height(4.dp))
-
                 Text(
                     "Loading items...",
 
-                    modifier = Modifier.padding(start = 8.dp),
+                    modifier = Modifier.fillMaxWidth(),
 
                     style = MaterialTheme.typography.titleLarge,
+                    textAlign = TextAlign.Center,
+
                     color = Color.White
                 )
             }
@@ -219,7 +262,7 @@ fun ScreenInventory() {
 
                     modifier = Modifier.padding(horizontal = 12.dp),
 
-                      verticalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     var hasNothing = true
@@ -330,7 +373,7 @@ fun ItemDisplay(name: String, description: String, count: Int, urlImage: String,
                 Modifier
                     .align(Alignment.BottomEnd)
                     .padding(
-                           end = 8.dp,
+                        end = 8.dp,
                         bottom = 2.dp
                     ),
 
@@ -401,7 +444,7 @@ fun ItemDescription(name: String, description: String, textRarity: String, color
                         top = 8.dp,
 
                         start = 18.dp,
-                          end = 12.dp
+                        end = 12.dp
                     ),
 
                 style = MaterialTheme.typography.titleLarge
@@ -452,6 +495,139 @@ fun ItemDescription(name: String, description: String, textRarity: String, color
     }
 }
 
+@Suppress("HighComplexityLevel")
+@Composable
+fun LoginPanel(accountInfo: APISupabase.Account?, modifier: Modifier = Modifier, errMsg: String = "", onLogin: (username: String, password: String) -> Unit = { _, _ -> }, onLogout: () -> Unit = {}) {
+    if (accountInfo == null) {
+        val stateUsername = rememberTextFieldState(initialText = "")
+        val statePassword = rememberTextFieldState(initialText = "")
+
+        var showPassword by rememberSaveable { mutableStateOf(false) }
+
+        Column(
+            modifier = modifier,
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            OutlinedTextField(
+                modifier =
+                    Modifier
+                        .padding(horizontal = 56.dp)
+                        .fillMaxWidth()
+                        .height(42.dp),
+
+                state = stateUsername,
+
+                label = { Text("Username") },
+
+                contentPadding = OutlinedTextFieldDefaults.contentPaddingWithLabel(
+                    top = 0.dp,
+                    bottom = 0.dp
+                ),
+
+                textStyle = MaterialTheme.typography.bodyMedium,
+                colors = OutlinedTextFieldDefaults.colors(
+                    unfocusedTextColor = Color.White,
+                    focusedTextColor = Color.White,
+
+                    unfocusedBorderColor = Color.White,
+                    unfocusedLabelColor = Color.White
+                ),
+
+                lineLimits = TextFieldLineLimits.SingleLine
+            )
+
+            OutlinedSecureTextField(
+                modifier =
+                    Modifier
+                        .padding(horizontal = 56.dp)
+                        .fillMaxWidth()
+                        .height(42.dp),
+
+                state = statePassword,
+
+                label = { Text("Password") },
+
+                contentPadding = OutlinedTextFieldDefaults.contentPaddingWithLabel(
+                    top = 0.dp,
+                    bottom = 0.dp
+                ),
+
+                colors = OutlinedTextFieldDefaults.colors(
+                    unfocusedTextColor = Color.White,
+                    focusedTextColor = Color.White,
+
+                    unfocusedBorderColor = Color.White,
+                    unfocusedLabelColor = Color.White
+                ),
+
+                textObfuscationMode =
+                    if (showPassword) TextObfuscationMode.Visible
+                    else              TextObfuscationMode.RevealLastTyped,
+
+                trailingIcon = {
+                    IconButton(onClick = { showPassword = !showPassword }) {
+                        Icon(
+                            imageVector =
+                                if (showPassword) Icons.Default.Visibility
+                                else              Icons.Default.VisibilityOff,
+
+                            modifier = Modifier.size(12.dp),
+
+                            tint = Color.White,
+
+                            contentDescription =
+                                if (showPassword)   "Hide password"
+                                else              "Reveal password"
+                        )
+                    }
+                }
+            )
+
+            if (errMsg.isNotEmpty()) {
+                Spacer(Modifier.height(6.dp))
+
+                Text(
+                    errMsg,
+
+                    modifier = Modifier.fillMaxWidth(),
+
+                    style = MaterialTheme.typography.bodyLarge,
+                    textAlign = TextAlign.Center,
+
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+
+            Spacer(Modifier.height(8.dp))
+
+            Button(
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+                onClick = {
+                    onLogin(stateUsername.text.toString(), statePassword.text.toString())
+                }
+            ) {
+                Text("Login/Register")
+            }
+        }
+    } else {
+        Column(
+            modifier = modifier,
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+
+
+            Spacer(Modifier.height(8.dp))
+
+            Button(
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+                onClick = onLogout
+            ) {
+                Text("Log Out")
+            }
+        }
+    }
+}
+
 @Composable
 fun ItemCategory(name: String) {
     Column {
@@ -462,7 +638,7 @@ fun ItemCategory(name: String) {
                 Modifier.padding(
                     start = 6.dp,
 
-                       top = 8  .dp,
+                    top = 8  .dp,
                     bottom = 1.5.dp
                 ),
 
@@ -574,6 +750,31 @@ fun ItemDescriptionPreview() {
                 Color.Red,
 
                 "triston.png"
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+fun LoginPanelPreview() {
+    ThemeMain {
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            @Suppress("SpellCheckingInspection")
+            LoginPanel(null, errMsg = "I love gooning")
+
+            @Suppress("SpellCheckingInspection")
+            LoginPanel(
+                APISupabase.Account(
+                    id = 0,
+
+                    username = "PDF file",
+
+                    tokens_spent = 100,
+                    inventory = emptyMap()
+                ),
+
+                errMsg = "I love gooning"
             )
         }
     }
