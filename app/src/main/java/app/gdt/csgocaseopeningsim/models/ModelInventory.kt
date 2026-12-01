@@ -15,6 +15,7 @@ import app.gdt.csgocaseopeningsim.managers.MLS
 
 import app.gdt.csgocaseopeningsim.managers.MNSuccess
 import app.gdt.csgocaseopeningsim.managers.MNError
+import app.gdt.csgocaseopeningsim.managers.MNResult
 import app.gdt.csgocaseopeningsim.managers.MR
 
 import app.gdt.csgocaseopeningsim.utils.ModelState
@@ -65,6 +66,9 @@ class ModelInventory : ViewModel() {
             })
                 .mapKeys { resSkins.data.find { skin -> skin.id == it.key }!! }
                 .entries.groupBy { it.key.category.name }
+                .entries.sortedBy { categories.values.indexOf(it.key) }
+                .map { it.toPair() }
+                .associate { it }
                 .mapValues { (_, skins) ->
                     skins
                         .sortedBy { rarities.keys.indexOf(it.key.rarity.id) }
@@ -73,5 +77,22 @@ class ModelInventory : ViewModel() {
                 }
 
         _state.value = ModelState.Success
+    }
+
+    suspend fun login(username: String, passwordHash: String): MNResult<Int> {
+        val res = APISupabase.tryLogin(username, passwordHash)
+        if (res !is MNSuccess) return res as MNError
+
+        val idAccount = res.data.id
+
+        MLS.idAccount = idAccount
+        load()
+
+        return MNSuccess(idAccount)
+    }
+
+    suspend fun logout() {
+        MLS.idAccount = 0
+        load()
     }
 }

@@ -34,7 +34,7 @@ import androidx.compose.material.icons.filled.VisibilityOff
 
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.material3.OutlinedTextFieldDefaults
 
 import androidx.compose.ui.window.DialogProperties
 
@@ -64,6 +64,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.Alignment
 
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.text.input.TextObfuscationMode
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 
@@ -96,7 +97,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.Alignment
 
 import androidx.core.content.ContextCompat
 import androidx.compose.ui.platform.LocalContext
@@ -134,10 +134,13 @@ fun ScreenInventory() {
     val model: ModelInventory = viewModel()
     val modelState by model.state.collectAsStateWithLifecycle()
 
+    val scopeAction = rememberCoroutineScope()
     val scopeReload = rememberCoroutineScope()
 
     var filterIdCategory by rememberSaveable { mutableStateOf<String?>(null) }
     var filterIdRarity   by rememberSaveable { mutableStateOf<String?>(null) }
+
+    var msgErrLogin by rememberSaveable { mutableStateOf("") }
 
     Column(Modifier.fillMaxSize()) {
         Text(
@@ -168,7 +171,11 @@ fun ScreenInventory() {
                     Text(
                         "Loading filters...",
 
+                        modifier = Modifier.fillMaxWidth(),
+
                         style = MaterialTheme.typography.titleLarge,
+                        textAlign = TextAlign.Center,
+
                         color = Color.White
                     )
                 }
@@ -176,7 +183,27 @@ fun ScreenInventory() {
                 is ModelState.Success -> {
                     Spacer(Modifier.height(12.dp))
 
-                    LoginPanel(model.isLoggedIn)
+                    LoginPanel(
+                        model.isLoggedIn,
+
+                        modifier = Modifier.align(Alignment.CenterHorizontally),
+                        msgErrLogin,
+
+                        onLogin = { username, passwordHash ->
+                            scopeAction.launch {
+                                val res = model.login(username, passwordHash)
+                                if (res is MNError) msgErrLogin = res.err
+                            }
+                        },
+
+                        onLogout = {
+                            scopeAction.launch {
+                                model.logout()
+                            }
+                        }
+                    )
+
+                    Spacer(Modifier.height(24.dp))
 
                     LazyRow {
                         item { TabFilter("All", isOutlined = filterIdCategory == null, onClick = { filterIdCategory = null }) }
@@ -214,14 +241,14 @@ fun ScreenInventory() {
 
         when (val state = modelState) {
             is ModelState.Loading -> {
-                Spacer(Modifier.height(4.dp))
-
                 Text(
                     "Loading items...",
 
-                    modifier = Modifier.padding(start = 8.dp),
+                    modifier = Modifier.fillMaxWidth(),
 
                     style = MaterialTheme.typography.titleLarge,
+                    textAlign = TextAlign.Center,
+
                     color = Color.White
                 )
             }
@@ -469,9 +496,9 @@ fun ItemDescription(name: String, description: String, textRarity: String, color
 
 @Suppress("HighComplexityLevel")
 @Composable
-fun LoginPanel(isLoggedIn: Boolean, onLogin: (username: String, passwordHash: String) -> Unit = { _, _ -> }) {
+fun LoginPanel(isLoggedIn: Boolean, modifier: Modifier = Modifier, errMsg: String = "", onLogin: (username: String, passwordHash: String) -> Unit = { _, _ -> }, onLogout: () -> Unit = {}) {
     if (isLoggedIn) {
-
+        Text("uds")
     } else {
         val stateUsername = rememberTextFieldState(initialText = "")
         val statePassword = rememberTextFieldState(initialText = "")
@@ -479,25 +506,60 @@ fun LoginPanel(isLoggedIn: Boolean, onLogin: (username: String, passwordHash: St
         var showPassword by rememberSaveable { mutableStateOf(false) }
 
         Column(
-            Modifier.fillMaxWidth(),
-
-            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = modifier,
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             OutlinedTextField(
+                modifier =
+                    Modifier
+                        .padding(horizontal = 56.dp)
+                        .fillMaxWidth()
+                        .height(42.dp),
+
                 state = stateUsername,
 
-                      label = { Text("Username") },
-                placeholder = { Text("Username", style = MaterialTheme.typography.titleMedium) },
+                label = { Text("Username") },
+
+                contentPadding = OutlinedTextFieldDefaults.contentPaddingWithLabel(
+                       top = 0.dp,
+                    bottom = 0.dp
+                ),
+
+                textStyle = MaterialTheme.typography.bodyMedium,
+                colors = OutlinedTextFieldDefaults.colors(
+                    unfocusedTextColor = Color.White,
+                      focusedTextColor = Color.White,
+
+                    unfocusedBorderColor = Color.White,
+                     unfocusedLabelColor = Color.White
+                ),
 
                 lineLimits = TextFieldLineLimits.SingleLine
             )
 
             OutlinedSecureTextField(
+                modifier =
+                    Modifier
+                        .padding(horizontal = 56.dp)
+                        .fillMaxWidth()
+                        .height(42.dp),
+
                 state = statePassword,
 
-                      label = { Text("Password") },
-                placeholder = { Text("Password", style = MaterialTheme.typography.titleMedium) },
+                label = { Text("Password") },
+
+                contentPadding = OutlinedTextFieldDefaults.contentPaddingWithLabel(
+                       top = 0.dp,
+                    bottom = 0.dp
+                ),
+
+                colors = OutlinedTextFieldDefaults.colors(
+                    unfocusedTextColor = Color.White,
+                    focusedTextColor = Color.White,
+
+                    unfocusedBorderColor = Color.White,
+                    unfocusedLabelColor = Color.White
+                ),
 
                 textObfuscationMode =
                     if (showPassword) TextObfuscationMode.Visible
@@ -510,6 +572,10 @@ fun LoginPanel(isLoggedIn: Boolean, onLogin: (username: String, passwordHash: St
                                 if (showPassword) Icons.Default.Visibility
                                 else              Icons.Default.VisibilityOff,
 
+                            modifier = Modifier.size(12.dp),
+
+                            tint = Color.White,
+
                             contentDescription =
                                 if (showPassword)   "Hide password"
                                 else              "Reveal password"
@@ -518,15 +584,30 @@ fun LoginPanel(isLoggedIn: Boolean, onLogin: (username: String, passwordHash: St
                 }
             )
 
-            Spacer(Modifier.height(6.dp))
+            if (errMsg.isNotEmpty()) {
+                Spacer(Modifier.height(6.dp))
+
+                Text(
+                    errMsg,
+
+                    modifier = Modifier.fillMaxWidth(),
+
+                    style = MaterialTheme.typography.bodyLarge,
+                    textAlign = TextAlign.Center,
+
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+
+            Spacer(Modifier.height(8.dp))
 
             Button(
-                modifier = Modifier.,
+                modifier = Modifier.align(Alignment.CenterHorizontally),
                 onClick = {
                     onLogin(stateUsername.text.toString(), BCrypt.withDefaults().hashToString(12, statePassword.text.toString().toCharArray()))
                 }
             ) {
-                Text("S")
+                Text("Login")
             }
         }
     }
@@ -663,11 +744,13 @@ fun ItemDescriptionPreview() {
 @Composable
 fun LoginPanelPreview() {
     ThemeMain {
-        LoginPanel(false)
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            @Suppress("SpellCheckingInspection")
+            LoginPanel(false, errMsg = "I love gooning")
 
-        Spacer(Modifier.height(14.dp))
-
-        LoginPanel(true)
+            @Suppress("SpellCheckingInspection")
+            LoginPanel( true, errMsg = "I love gooning")
+        }
     }
 }
 

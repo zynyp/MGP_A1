@@ -85,6 +85,26 @@ object APISupabase {
         return MNSuccess(Unit)
     }
 
+    suspend fun tryLogin(username: String, passwordHash: String): MNResult<Account> {
+        val res = MN.fetchJSON<List<Account>>(
+            URL_ACCOUNTS.addQueryParameters(
+                "select" to "id,username,tokens_spent,inventory",
+
+                     "username" to "eq.$username",
+                "password_hash" to "eq.$passwordHash"
+            ),
+
+            headers = HEADERS
+        )
+
+        if (res !is MNSuccess) return res as MNError
+
+        return (
+            if (res.data.isEmpty()) MNError  ("Unable to log into your account")
+            else                    MNSuccess(res.data[0])
+        )
+    }
+
     suspend fun doesAccountExists(id: Int): MNResult<Boolean> {
         val res = MN.fetchHeaders(
             URL_ACCOUNTS.addQueryParameters("id" to "eq.$id"),
