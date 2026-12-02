@@ -41,7 +41,6 @@ class ModelTokens(app: Application) : AndroidViewModel(app) {
         private const val TIER_MULTIPLIER: Float = 1.18f
 
         private const val PROGRESS_DRAIN_SECS: Float = 0.64f
-        private const val     TIME_RESTART_MS: Float = 3600.0f
 
         private const val TOKEN_MULTIPLIER: Float = 1.44f
 
@@ -58,9 +57,8 @@ class ModelTokens(app: Application) : AndroidViewModel(app) {
 
     val nTokensEarnable: Int; get() { return floor(TOKEN_MULTIPLIER * (tier + 1) * TIER_MULTIPLIER).toInt() }
 
-    private var           timeCurrMs: Long = 0
-    private var timeLastProgressedMs: Long = 0
-    private var     timeLastShakenMs: Long = 0
+    private var       timeCurrMs: Long = 0
+    private var timeLastShakenMs: Long = 0
 
     private val managerSensor =
         app.getSystemService(Context.SENSOR_SERVICE) as SensorManager
@@ -103,7 +101,6 @@ class ModelTokens(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { flowShake.collect { makeProgress() } }
         viewModelScope.launch {
             var timeLastMs = SystemClock.elapsedRealtime()
-            timeLastProgressedMs = timeLastMs
 
             while (isActive) {
                 timeCurrMs = SystemClock.elapsedRealtime()
@@ -122,12 +119,7 @@ class ModelTokens(app: Application) : AndroidViewModel(app) {
                     MLS.nTokens += nTokensEarnable
 
                     tier++
-                    _amtProgress.value = amtMax / 2.0f
-                }
-
-                if (timeCurrMs - timeLastProgressedMs > TIME_RESTART_MS) {
-                    tier = 0
-                    _amtProgress.value = 0.0f
+                    _amtProgress.value = if (tier == 0) 0.0f else amtMax / 2.0f
                 }
 
                 delay(16.milliseconds)
@@ -137,7 +129,6 @@ class ModelTokens(app: Application) : AndroidViewModel(app) {
 
     fun makeProgress() {
         _amtProgress.value += 1.0f
-        timeLastProgressedMs = timeCurrMs
 
         viewModelScope.launch {
             _channelHaptic.send(if (_amtProgress.value > amtMax) HapticFeedbackType.Reject else HapticFeedbackType.KeyboardTap)
