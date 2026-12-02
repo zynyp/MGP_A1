@@ -44,8 +44,8 @@ class ModelTokens(app: Application) : AndroidViewModel(app) {
 
         private const val TOKEN_MULTIPLIER: Float = 1.44f
 
-        private const val SHAKE_AMT_THRESHOLD: Float =  18.6f
-        private const val SHAKE_DEBOUNCE_MS  : Float = 120.0f
+        private const val SHAKE_AMT_THRESHOLD: Float = 18.6f
+        private const val SHAKE_DEBOUNCE_MS  : Float = 96.0f
     }
 
     private var tier = 0
