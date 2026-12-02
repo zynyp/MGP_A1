@@ -1,6 +1,6 @@
 package app.gdt.csgocaseopeningsim.models
 
-import kotlin.math.floor
+import kotlin.math.ceil
 import kotlin.math.sqrt
 
 import kotlin.time.Duration.Companion.milliseconds
@@ -55,7 +55,7 @@ class ModelTokens(app: Application) : AndroidViewModel(app) {
 
     val amtMax: Float; get() { return TIER_MAX_BASE * (tier + 1) * TIER_MULTIPLIER }
 
-    val nTokensEarnable: Int; get() { return floor(TOKEN_MULTIPLIER * (tier + 1) * TIER_MULTIPLIER).toInt() }
+    val nTokensEarnable: Int; get() { return ceil(TOKEN_MULTIPLIER * (tier + 1) * TIER_MULTIPLIER).toInt() }
 
     private var       timeCurrMs: Long = 0
     private var timeLastShakenMs: Long = 0
