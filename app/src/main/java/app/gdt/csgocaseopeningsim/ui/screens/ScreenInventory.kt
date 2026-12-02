@@ -355,7 +355,7 @@ fun ItemDisplay(name: String, description: String, count: Int, urlImage: String,
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .padding(6.dp),
+                    .padding(12.dp),
 
             onState = {
                 state = when (it) {
