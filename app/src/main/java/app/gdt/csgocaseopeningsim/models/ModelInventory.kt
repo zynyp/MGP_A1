@@ -50,7 +50,13 @@ class ModelInventory : ViewModel() {
         if (resBaseWeapons !is MNSuccess) { _state.value = ModelState.Failure(resBaseWeapons as MNError); return }
 
         categories = resBaseWeapons.data.associate { it.category.id to it.category.name }
-          rarities = resSkins      .data.associate { it.  rarity.id to it.rarity        }
+          rarities =
+              resSkins.data
+                  .groupBy { it.rarity.id }
+                  .entries
+                  .sortedByDescending { it.value.size }
+                  .associate { it.toPair() }
+                  .mapValues { it.value[0].rarity }
 
         nTokensUsed = MLS.nTokensUsed
         val inventoryBasic = MLS.inventoryGet().toMutableMap()
