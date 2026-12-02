@@ -8,7 +8,10 @@ import androidx.compose.foundation.layout.Column
 
 import androidx.compose.foundation.layout.Spacer
 
+import androidx.compose.ui.platform.LocalHapticFeedback
+
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.runtime.LaunchedEffect
 
 import androidx.compose.material3.MaterialTheme
 
@@ -49,6 +52,12 @@ import app.gdt.csgocaseopeningsim.ui.components.CounterTokens
 fun ScreenTokens() {
     val model: ModelTokens = viewModel()
     val modelProgress by model.amtProgress.collectAsState()
+
+    val managerHaptic = LocalHapticFeedback.current
+
+    LaunchedEffect(Unit) {
+        model.channelHaptic.collect { type -> managerHaptic.performHapticFeedback(type) }
+    }
 
     Column(Modifier.fillMaxSize()) {
         Row(

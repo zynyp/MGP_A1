@@ -13,7 +13,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.awaitClose
 
 import android.app.Application
@@ -28,6 +30,8 @@ import android.os.SystemClock
 
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 
 import app.gdt.csgocaseopeningsim.managers.MLS
 
@@ -60,6 +64,9 @@ class ModelTokens(app: Application) : AndroidViewModel(app) {
 
     private val managerSensor =
         app.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+
+    private val _channelHaptic = Channel<HapticFeedbackType>(Channel.BUFFERED)
+            val  channelHaptic = _channelHaptic.receiveAsFlow()
 
     private val flowShake: Flow<Unit> = callbackFlow {
         val accelerometer = managerSensor.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
@@ -131,5 +138,9 @@ class ModelTokens(app: Application) : AndroidViewModel(app) {
     fun makeProgress() {
         _amtProgress.value += 1.0f
         timeLastProgressedMs = timeCurrMs
+
+        viewModelScope.launch {
+            _channelHaptic.send(if (_amtProgress.value > amtMax) HapticFeedbackType.Reject else HapticFeedbackType.KeyboardTap)
+        }
     }
 }
