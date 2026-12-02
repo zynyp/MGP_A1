@@ -19,6 +19,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.material3.MaterialTheme
 
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.height
@@ -45,7 +46,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.remember
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.ui.util.lerp
 
 import app.gdt.csgocaseopeningsim.R
 
@@ -63,6 +71,16 @@ fun ScreenHome() {
 
     val scopeRoll   = rememberCoroutineScope()
     val scopeReload = rememberCoroutineScope()
+
+    var isOpen by remember { mutableStateOf(false) }
+    val  tOpen by animateFloatAsState(
+        animationSpec = tween(
+            durationMillis = 600,
+            easing = FastOutSlowInEasing
+        ),
+
+        targetValue = if (isOpen) 1.0f else 0.0f
+    )
 
     val stateSliderToken = rememberSliderState(
         value = 10.0f,
@@ -127,6 +145,7 @@ fun ScreenHome() {
 
                                 onClick = {
                                     if (MLS.nTokens < 10) return@clickable
+                                    isOpen = true
 
                                     val nTokensUsed = stateSliderToken.value.toInt()
 
@@ -150,12 +169,25 @@ fun ScreenHome() {
                                     .padding(horizontal = 28.dp)
                                     .widthIn(max = 308.dp)
                                     .fillMaxSize()
+                                    .graphicsLayer {
+                                        val scale = lerp(1.0f, 0.64f, tOpen)
+
+                                        translationY = 384.0f * tOpen
+
+                                        scaleX = scale
+                                        scaleY = scale
+                                    }
                         )
 
                         Text(
                             "Click to open",
 
-                            modifier = Modifier.padding(top = 284.dp),
+                            modifier =
+                                Modifier
+                                    .padding(top = 284.dp)
+                                    .graphicsLayer {
+                                        alpha = 1.0f - 1.0f * tOpen
+                                    },
 
                             style = MaterialTheme.typography.headlineMedium,
                             color = Color.White
