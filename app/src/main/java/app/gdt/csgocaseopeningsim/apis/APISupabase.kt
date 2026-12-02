@@ -141,7 +141,7 @@ object APISupabase {
             val hasSymbol    = password.any { !it.isLetter() && !it.isDigit() }
             if (!hasSymbol) return MNError("Password must have at least 1 symbol")
 
-            val resAccountInfo = MN.fetchJSON<List<Account>>(
+            val resAccountInfo = MN.fetchNoOutput(
                 URL_ACCOUNTS,
 
                 method = "POST",
@@ -152,15 +152,28 @@ object APISupabase {
                     }.toString(),
 
                 headers = HEADERS + listOf(
-                    "Content-Type" to "application/json",
-                    "Prefer" to "return=representation"
+                    "Content-Type" to "application/json"
                 )
             )
 
             if (resAccountInfo !is MNSuccess) return resAccountInfo as MNError
-            if (resAccountInfo.data.isEmpty()) return MNError("Unable to register an account")
 
-            return MNSuccess(resAccountInfo.data[0].id)
+            @Serializable
+            data class Id(val id: Int)
+
+            val resId = MN.fetchJSON<List<Id>>(
+                URL_ACCOUNTS.addQueryParameters(
+                    "select" to "id",
+                    "username" to "eq.$username"
+                ),
+
+                headers = HEADERS
+            )
+
+            if (resId !is MNSuccess) return resId as MNError
+            if (resId.data.isEmpty()) return MNError("Unable to register an account")
+
+            return MNSuccess(resId.data[0].id)
         }
 
         val arePasswordsIdentical = BCrypt.verifyer().verify(password.toCharArray(), resIdAndPasswordHash.data[0].password_hash).verified
