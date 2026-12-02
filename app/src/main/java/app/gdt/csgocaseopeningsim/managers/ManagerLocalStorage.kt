@@ -51,7 +51,7 @@ object ManagerLocalStorage {
 
         _idAccount.intValue = prefs.getInt(KEY_ID_ACCOUNT, 0)
 
-        _nTokens    .intValue = prefs.getInt(KEY_N_TOKENS     , 0)
+        _nTokens    .intValue = prefs.getInt(KEY_N_TOKENS     , 100)
         _nTokensUsed.intValue = prefs.getInt(KEY_N_TOKENS_USED, 0)
 
         inventory = Json.decodeFromString<Map<String, Int>>(prefs.getString(KEY_INVENTORY, "{}")!!)
