@@ -1,217 +1,246 @@
 package app.gdt.csgocaseopeningsim.ui.screens
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideIn
-import androidx.compose.animation.slideOut
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonColors
-import androidx.compose.material3.LocalRippleConfiguration
-import androidx.compose.material3.Slider
+import kotlin.math.max
+import kotlinx.coroutines.launch
+
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
+import androidx.compose.material3.Button
+import androidx.compose.foundation.Image
+import androidx.compose.material3.Slider
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
+
+import androidx.compose.foundation.layout.Spacer
+
+import androidx.compose.foundation.interaction.MutableInteractionSource
+
+import androidx.compose.material3.MaterialTheme
+
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
-import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.clickable
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.Alignment
+
+import androidx.compose.ui.text.style.TextAlign
+
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.layout.ContentScale
+
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.IntOffset
+
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+
+import androidx.compose.runtime.Composable
+
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+
+import androidx.compose.runtime.remember
+import androidx.compose.material3.rememberSliderState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.getValue
+
 import app.gdt.csgocaseopeningsim.R
-import app.gdt.csgocaseopeningsim.apis.APICSGO
+
 import app.gdt.csgocaseopeningsim.managers.MLS
 import app.gdt.csgocaseopeningsim.models.ModelHome
-import app.gdt.csgocaseopeningsim.ui.components.CounterTokens
-import app.gdt.csgocaseopeningsim.ui.components.ImageTrimmed
-import app.gdt.csgocaseopeningsim.utils.ModelState
-import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
-import kotlin.random.Random
 
-@Suppress("HighComplexityLevel")
+import app.gdt.csgocaseopeningsim.ui.components.CounterTokens
+
+import app.gdt.csgocaseopeningsim.utils.ModelState
+
 @Composable
 fun ScreenHome() {
     val model: ModelHome = viewModel()
     val modelState by model.state.collectAsStateWithLifecycle()
 
-    val scopeAdd = rememberCoroutineScope()
+    val scopeRoll   = rememberCoroutineScope()
+    val scopeReload = rememberCoroutineScope()
 
-    Random(128909)
+    val stateSliderToken = rememberSliderState(
+        value = 10.0f,
 
-    var isVisible by remember { mutableStateOf(false) }
-    var isRolling by remember {mutableStateOf(false)}
+        steps = 0,
+        trackRange = 10.0f..max(MLS.nTokens.toFloat(), 10.0f)
+    )
 
-    val listState = rememberLazyListState()
-
-    var tokenCost by remember { mutableFloatStateOf(0.5f) }
-
-    var rouletteItems by remember {
-        mutableStateOf<List<APICSGO.Skin>>(emptyList())
-    }
-
-    var skinRolled by remember {
-        mutableStateOf<APICSGO.Skin?>(null)
-    }
-
-    Column(
-        Modifier.fillMaxSize().padding(0.dp),
-
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Row(
+    Column(Modifier.fillMaxSize()) {
+        Column(
             Modifier
                 .padding(
-                    top = 12.dp,
+                       top = 12.dp,
                     bottom =  6.dp
                 )
-                .fillMaxWidth(),
-
-            horizontalArrangement = Arrangement.End
+                .fillMaxWidth()
         ) {
-            CounterTokens(MLS.nTokens, Modifier.padding(end = 18.dp))
+            Text(
+                "Roll Crates",
+
+                modifier =
+                    Modifier
+                        .padding(bottom = 8.dp)
+                        .fillMaxWidth(),
+
+                textAlign = TextAlign.Center,
+
+                style = MaterialTheme.typography.headlineLarge,
+                color = Color.White
+            )
+
+            CounterTokens(MLS.nTokens, Modifier.align(Alignment.End).padding(end = 18.dp))
         }
 
-        Spacer(Modifier.height(8.dp))
+        when (val state = modelState) {
+            ModelState.Loading -> {
+                Spacer(Modifier.height(14.dp))
 
-        CompositionLocalProvider(LocalRippleConfiguration provides null) {
-            Button(
-                enabled = MLS.nTokens >= tokenCost.roundToInt()
-                        && tokenCost.roundToInt() > 0
-                        && modelState == ModelState.Success
-                        && !isRolling,
-                onClick = {
-                    val nTokensUsed = tokenCost.roundToInt()
+                Text(
+                    "Loading...",
 
-                    val result = model.skins.random()
-                    skinRolled = result
+                    modifier = Modifier.fillMaxWidth(),
 
-                    rouletteItems = List(99) { model.skins.random() } + result
+                    style = MaterialTheme.typography.titleLarge,
+                    textAlign = TextAlign.Center,
 
-                    isVisible = !isVisible
-                    if (isVisible) isRolling = true;
-
-                    scopeAdd.launch {
-                        model.useTokens(nTokensUsed, { if (tokenCost > MLS.nTokens) tokenCost = MLS.nTokens.toFloat() })
-                        model.addSkin(result.id);
-                    }
-                },
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth().padding(0.dp),
-                shape = RectangleShape
-            ) {
-                Image(
-                    modifier = Modifier.fillMaxSize(),
-
-                    painter = painterResource(R.drawable.carsgo),
-                    contentDescription = "Crate",
-
-                    contentScale = ContentScale.Crop,
-
-                    colorFilter = if (isRolling) ColorFilter.tint(Color.Black.copy(alpha = 0.28f), blendMode = BlendMode.Darken) else null
+                    color = Color.White
                 )
+            }
 
-                LaunchedEffect(isVisible) {
-                    if (isRolling) {
-                        //*
-                        listState.scrollToItem(0)
+            is ModelState.Success -> {
+                Spacer(Modifier.height(14.dp))
 
-                        listState.animateScrollToItem(
-                            index = 100
-                        )//*/
-                        /*
-                        scrollState.scrollTo(0)
-                        scrollState.animateScrollTo(
-                            value = 100,
-                            animationSpec = tween(
-                                durationMillis = 4000,
-                                easing = LinearOutSlowInEasing
-                            )
-                        )*/
-                        isRolling = false
-                    }
-                }
+                Column {
+                    Box(
+                        Modifier
+                            .weight(1.0f)
+                            .fillMaxSize()
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
 
-                AnimatedVisibility(
-                    visible = isVisible,
-                    exit = fadeOut() + slideOut { IntOffset(0, 100) },
-                    enter = fadeIn() + slideIn  { IntOffset(4000, 0) }
-                ) {
-                    Box(Modifier
-                        .background(Color(0xAAAAAAAA), RectangleShape)
-                        .height(200.dp)
-                        .fillMaxWidth().padding(horizontal = 0.dp),
+                                onClick = {
+                                    if (MLS.nTokens < 10) return@clickable
+
+                                    val nTokensUsed = stateSliderToken.value.toInt()
+
+                                    val idSkin = model.skins.random().id
+
+                                    scopeRoll.launch {
+                                        model.useTokens(nTokensUsed)
+                                        model.addSkin(idSkin)
+                                    }
+                                }
+                            ),
+
                         contentAlignment = Alignment.Center
                     ) {
-                        LazyRow(
-                            state = listState,
-                            userScrollEnabled = false,
-                            modifier = Modifier.fillMaxHeight().width(1000.dp)
+                        Image(
+                            painterResource(R.drawable.icon_crate),
+                            contentDescription = "Roll and open the crate!",
+
+                            modifier =
+                                Modifier
+                                    .padding(horizontal = 28.dp)
+                                    .widthIn(max = 308.dp)
+                                    .fillMaxSize()
+                        )
+
+                        Text(
+                            "Click to open",
+
+                            modifier = Modifier.padding(top = 284.dp),
+
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = Color.White
+                        )
+                    }
+
+                    Text(
+                        "Cost to open",
+
+                        modifier = Modifier.fillMaxWidth(),
+
+                        style = MaterialTheme.typography.titleMedium,
+                        textAlign = TextAlign.Center,
+
+                        color = Color.White
+                    )
+
+                    if (MLS.nTokens < 10) {
+                        Row(
+                            modifier = Modifier
+                                .padding(horizontal = 14.dp)
+                                .fillMaxWidth(),
+
+                            horizontalArrangement =
+                                Arrangement.spacedBy(
+                                    space = 14.dp,
+                                    alignment = Alignment.CenterHorizontally
+                                )
                         ) {
-                            items(rouletteItems) {
-                                ImageTrimmed(it.image, Modifier, description = it.description, onState = {})
-                            }
+                            Text(
+                                "Requires at least",
+
+                                style = MaterialTheme.typography.titleLarge,
+                                textAlign = TextAlign.Center,
+
+                                color = Color.White
+                            )
+
+                            CounterTokens(10)
+                        }
+                    } else {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 18.dp),
+
+                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            verticalAlignment     = Alignment.CenterVertically
+                        ) {
+                            Slider(
+                                state = stateSliderToken,
+
+                                modifier = Modifier.weight(1.0f),
+
+                                onValueChange = { stateSliderToken.value = it }
+                            )
+
+                            CounterTokens(
+                                stateSliderToken.value.toInt(),
+                                modifier = Modifier.widthIn(min = 56.dp)
+                            )
                         }
                     }
                 }
             }
+
+            is ModelState.Failure -> {
+                Spacer(Modifier.height(14.dp))
+
+                Column(
+                    Modifier.fillMaxSize(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        "Opening crates require an internet connection - ${state.res.err}",
+
+                        modifier = Modifier.padding(horizontal = 18.dp),
+
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.error
+                    )
+
+                    Spacer(Modifier.height(14.dp))
+
+                    Button({ scopeReload.launch { model.load() } }) { Text("Try Again") }
+                }
+            }
         }
-
-        Slider(
-            modifier = Modifier.padding(vertical = 10.dp),
-            value = tokenCost,
-            onValueChange = { tokenCost = it },
-            steps = maxOf(0,MLS.nTokens - 2),
-            valueRange = 0f..MLS.nTokens.toFloat()
-        )
-
-        Text(tokenCost.roundToInt().toString())
-    }
-}
-
-@Composable
-fun NoFeedbackButton(onClick: () -> Unit) {
-    Box(
-        modifier = Modifier.clickable(
-            interactionSource = remember { MutableInteractionSource() },
-            indication = null, // Disables the ripple/visual feedback
-            onClick = onClick
-        )
-    ) {
-        Text("Click Me")
     }
 }
