@@ -5,6 +5,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideIn
 import androidx.compose.animation.slideOut
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -22,21 +23,34 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.gdt.csgocaseopeningsim.R
 import app.gdt.csgocaseopeningsim.apis.APICSGO
 import app.gdt.csgocaseopeningsim.managers.MLS
 import app.gdt.csgocaseopeningsim.models.ModelHome
@@ -61,17 +75,6 @@ fun ScreenHome() {
     var isRolling by remember {mutableStateOf(false)}
 
     val listState = rememberLazyListState()
-    val coroutineScope = rememberCoroutineScope()
-
-    val scrollState = rememberScrollState()
-    /*
-    rememberScrollableState { delta ->
-        coroutineScope.launch {
-            // Negative delta because dragging left scrolls forward (positive)
-            listState.scrollBy(-delta * 2.0f)
-        }
-        delta
-    }*/
 
     var tokenCost by remember { mutableFloatStateOf(0.5f) }
 
@@ -129,14 +132,19 @@ fun ScreenHome() {
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth().padding(0.dp),
-                shape = RectangleShape,
-                colors = ButtonColors(
-                    Color(0xAAFFFFFF),
-                    Color.White,
-                    Color(0xAAFFFFFF),
-                    Color(0xAAFFFFFF)
-                )
+                shape = RectangleShape
             ) {
+                Image(
+                    modifier = Modifier.fillMaxSize(),
+
+                    painter = painterResource(R.drawable.carsgo),
+                    contentDescription = "Crate",
+
+                    contentScale = ContentScale.Crop,
+
+                    colorFilter = if (isRolling) ColorFilter.tint(Color.Black.copy(alpha = 0.28f), blendMode = BlendMode.Darken) else null
+                )
+
                 LaunchedEffect(isVisible) {
                     if (isRolling) {
                         //*
