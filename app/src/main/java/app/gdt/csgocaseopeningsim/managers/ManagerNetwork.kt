@@ -59,6 +59,16 @@ object ManagerNetwork {
         }
     }
 
+    suspend fun fetchNoOutput(url: URI, method: String = "GET", body: String? = null, headers: List<Pair<String, String>> = emptyList()): Result<Unit> = withContext(Dispatchers.IO) {
+        val res = createConnection(url, method, body, headers)
+        if (res !is Result.Success<HttpURLConnection>) return@withContext res as Result.Error
+
+        val connection = res.data
+
+        connection.disconnect()
+        return@withContext Result.Success(Unit)
+    }
+
     suspend fun fetchHeaders(url: URI, method: String = "GET", body: String? = null, headers: List<Pair<String, String>> = emptyList()): Result<Map<String, List<String>>> = withContext(Dispatchers.IO) {
         val res = createConnection(url, method, body, headers)
         if (res !is Result.Success<HttpURLConnection>) return@withContext res as Result.Error

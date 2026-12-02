@@ -70,11 +70,29 @@ object APISupabase {
         return MNSuccess(res.data.associate { it.id to Pair(it.username, it.tokens_spent) })
     }
 
+    suspend fun useTokens(idAccount: Int, nTokens: Int): MNResult<Unit> {
+        val resAccountInfo = getAccountInfo(idAccount)
+        if (resAccountInfo !is MNSuccess) return resAccountInfo as MNError
+
+        val res = MN.fetchNoOutput(
+            URL_ACCOUNTS.addQueryParameters("id" to "eq.$idAccount"),
+
+            method = "PATCH",
+
+            body = buildJsonObject { put("tokens_spent", resAccountInfo.data.tokens_spent + nTokens) }.toString(),
+            headers = HEADERS + listOf(
+                "Content-Type" to "application/json"
+            )
+        )
+
+        return res
+    }
+
     suspend fun updateInventory(idAccount: Int, inventory: Map<String, Int>): MNResult<Unit> {
         val resAccountInfo = getAccountInfo(idAccount)
         if (resAccountInfo !is MNSuccess) return resAccountInfo as MNError
 
-        val res = MN.fetchText(
+        val res = MN.fetchNoOutput(
             URL_ACCOUNTS.addQueryParameters("id" to "eq.$idAccount"),
 
             method = "PATCH",
@@ -85,9 +103,7 @@ object APISupabase {
             )
         )
 
-        if (res !is MNSuccess) return res as MNError
-
-        return MNSuccess(Unit)
+        return res
     }
 
     suspend fun tryLoginOrRegister(username: String, password: String): MNResult<Int> {
