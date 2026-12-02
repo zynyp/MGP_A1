@@ -47,6 +47,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
+@Suppress("HighComplexityLevel")
 @Composable
 fun ScreenHome() {
     val model: ModelHome = viewModel()
@@ -82,8 +83,6 @@ fun ScreenHome() {
         mutableStateOf<APICSGO.Skin?>(null)
     }
 
-    MLS.nTokens = 100
-
     Column(
         Modifier.fillMaxSize().padding(0.dp),
 
@@ -112,8 +111,7 @@ fun ScreenHome() {
                         && modelState == ModelState.Success
                         && !isRolling,
                 onClick = {
-                    MLS.nTokens -= tokenCost.roundToInt()
-                    if (tokenCost > MLS.nTokens) tokenCost = MLS.nTokens.toFloat()
+                    val nTokensUsed = tokenCost.roundToInt()
 
                     val result = model.skins.random()
                     skinRolled = result
@@ -124,6 +122,7 @@ fun ScreenHome() {
                     if (isVisible) isRolling = true;
 
                     scopeAdd.launch {
+                        model.useTokens(nTokensUsed, { if (tokenCost > MLS.nTokens) tokenCost = MLS.nTokens.toFloat() })
                         model.addSkin(result.id);
                     }
                 },

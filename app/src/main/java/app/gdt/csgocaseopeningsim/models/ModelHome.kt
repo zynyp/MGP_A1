@@ -44,6 +44,9 @@ class ModelHome : ViewModel() {
             val resAccount = APISupabase.getAccountInfo(idAccount)
 
             if (resAccount is MNSuccess) {
+                APISupabase.useTokens(idAccount, MLS.nTokensUsed)
+                MLS.nTokensUsed = 0
+
                 APISupabase.updateInventory(idAccount, resAccount.data.inventory + MLS.inventoryGet())
                 MLS.inventoryClear()
             }
@@ -80,5 +83,19 @@ class ModelHome : ViewModel() {
                 else             MLS.inventoryUpdateOrInsert(idSkin, inventory[idSkin]!! - 1)
             }
         }
+    }
+
+    suspend fun useTokens(nTokens: Int, onUse: () -> Unit = {}) {
+        val idAccount = MLS.idAccount
+
+        MLS.nTokens     -= nTokens
+        MLS.nTokensUsed += nTokens
+
+        MR.markStale()
+
+        onUse()
+
+        val res = APISupabase.useTokens(idAccount, MLS.nTokensUsed)
+        if (res is MNSuccess) MLS.nTokensUsed = 0
     }
 }

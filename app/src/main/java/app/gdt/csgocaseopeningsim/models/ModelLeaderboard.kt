@@ -12,8 +12,10 @@ import app.gdt.csgocaseopeningsim.apis.APISupabase
 
 import app.gdt.csgocaseopeningsim.managers.MNSuccess
 import app.gdt.csgocaseopeningsim.managers.MNError
+import app.gdt.csgocaseopeningsim.managers.MR
 
 import app.gdt.csgocaseopeningsim.utils.ModelState
+import kotlinx.coroutines.flow.collectLatest
 
 class ModelLeaderboard : ViewModel() {
     lateinit var rankings: Map<String, Int> private set
@@ -23,7 +25,7 @@ class ModelLeaderboard : ViewModel() {
 
     init {
         viewModelScope.launch {
-            load()
+            MR.versionLeaderboard.collectLatest { load() }
         }
     }
 

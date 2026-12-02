@@ -1,15 +1,13 @@
 package app.gdt.csgocaseopeningsim.ui.screens
 
-import kotlin.math.floor
-import kotlinx.coroutines.isActive
-
 import androidx.compose.material3.Text
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.layout.Spacer
+
 import androidx.compose.foundation.interaction.MutableInteractionSource
 
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +24,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.Alignment
 
+import androidx.compose.ui.text.style.TextAlign
+
 import androidx.compose.foundation.shape.CircleShape
 
 import androidx.compose.ui.graphics.Color
@@ -34,55 +34,21 @@ import androidx.compose.ui.unit.dp
 
 import androidx.compose.runtime.Composable
 
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.lifecycle.viewmodel.compose.viewModel
 
-import androidx.compose.runtime.withFrameMillis
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
 
 import app.gdt.csgocaseopeningsim.managers.MLS
+import app.gdt.csgocaseopeningsim.models.ModelTokens
+
 import app.gdt.csgocaseopeningsim.ui.components.CounterTokens
 
-@Suppress("HighComplexityLevel")
 @Composable
 fun ScreenTokens() {
-    val constTierMultiplier = 1.18f
-    val constTierAmtStart   = 5.6f
-    val constTierDrainSecs  = 0.64f
-
-    var tier by rememberSaveable { mutableIntStateOf(0) }
-    var amtBar by rememberSaveable { mutableFloatStateOf(0.0f) }
-
-    var deltaSecs by rememberSaveable { mutableFloatStateOf(0.0f) }
-
-    LaunchedEffect(Unit) {
-        var frameLastNanoSecs       = withFrameMillis { it }
-        var frameLastActiveNanoSecs = frameLastNanoSecs
-
-        while (true) {
-            withFrameMillis { frameCurrNanoSecs ->
-                deltaSecs = (frameCurrNanoSecs - frameLastNanoSecs) / 1_000.0f
-                frameLastNanoSecs = frameCurrNanoSecs
-
-                if (isActive) {
-                    frameLastActiveNanoSecs = frameLastNanoSecs
-
-                    amtBar -= constTierDrainSecs * constTierMultiplier * tier * deltaSecs
-
-                    if (tier > 0 && amtBar <= 0.0f) {
-                        tier--
-                        amtBar = (constTierAmtStart * constTierMultiplier * (tier + 1)) / 3.0f
-                    }
-                } else if (frameCurrNanoSecs - frameLastActiveNanoSecs > 1200.0f) {
-                    tier = 0
-                    amtBar = 0.0f
-                }
-            }
-        }
-    }
+    val model: ModelTokens = viewModel()
+    val modelProgress by model.amtProgress.collectAsState()
 
     Column(Modifier.fillMaxSize()) {
         Row(
@@ -111,23 +77,15 @@ fun ScreenTokens() {
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
 
-                        onClick = {
-                            amtBar += 1.0f
-
-                            if (amtBar > constTierAmtStart * constTierMultiplier * (tier + 1)) {
-                                MLS.nTokens += floor((tier + 1) * constTierMultiplier).toInt()
-
-                                tier++
-                                amtBar = (constTierAmtStart * constTierMultiplier * (tier + 1)) / 2.0f
-                            }
-                        }
+                        onClick = { model.makeProgress() }
                     ),
 
                 horizontalAlignment =   Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                Text("Click the screen to earn points!", style = MaterialTheme.typography.headlineLarge, color = Color.White)
-                Text(             "or shake the phone!", style = MaterialTheme.typography.bodyLarge    , color = Color.White)
+                Text("Click the screen \nto earn points", style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center, color = Color.White)
+                Spacer(Modifier.height(6.dp))
+                Text(              "or shake the phone!", style = MaterialTheme.typography.titleLarge   , textAlign = TextAlign.Center, color = Color.White)
             }
 
             Row(
@@ -152,14 +110,14 @@ fun ScreenTokens() {
                 ) {
                     Box(
                         Modifier
-                            .fillMaxWidth(amtBar / (constTierAmtStart * constTierMultiplier * (tier + 1)))
+                            .fillMaxWidth(modelProgress / model.amtMax)
                             .height(8.dp)
                             .clip(CircleShape)
                             .background(Color.White)
                     )
                 }
 
-                CounterTokens(floor((tier + 1) * constTierMultiplier).toInt())
+                CounterTokens(model.nTokensEarnable)
             }
         }
     }
