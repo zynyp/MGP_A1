@@ -118,9 +118,7 @@ import coil3.annotation.ExperimentalCoilApi
 
 import app.gdt.csgocaseopeningsim.R
 
-import app.gdt.csgocaseopeningsim.apis.APISupabase
 import app.gdt.csgocaseopeningsim.models.ModelInventory
-
 import app.gdt.csgocaseopeningsim.managers.MNError
 
 import app.gdt.csgocaseopeningsim.ui.components.CounterTokens
@@ -186,7 +184,8 @@ fun ScreenInventory() {
                     Spacer(Modifier.height(12.dp))
 
                     LoginPanel(
-                        model.accountInfo,
+                        model.accountInfo?.username,
+                        model.nTokensUsed,
 
                         modifier = Modifier.align(Alignment.CenterHorizontally),
                         msgErrLogin,
@@ -501,8 +500,8 @@ fun ItemDescription(name: String, description: String, textRarity: String, color
 
 @Suppress("HighComplexityLevel")
 @Composable
-fun LoginPanel(accountInfo: APISupabase.Account?, modifier: Modifier = Modifier, errMsg: String = "", onLogin: (username: String, password: String) -> Unit = { _, _ -> }, onLogout: () -> Unit = {}) {
-    if (accountInfo == null) {
+fun LoginPanel(username: String?, nTokensUsed: Int, modifier: Modifier = Modifier, errMsg: String = "", onLogin: (username: String, password: String) -> Unit = { _, _ -> }, onLogout: () -> Unit = {}) {
+    if (username == null) {
         val stateUsername = rememberTextFieldState(initialText = "")
         val statePassword = rememberTextFieldState(initialText = "")
 
@@ -627,7 +626,7 @@ fun LoginPanel(accountInfo: APISupabase.Account?, modifier: Modifier = Modifier,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "Username: ${accountInfo.username}",
+                    "Username: $username",
 
                     modifier =
                         Modifier
@@ -653,7 +652,7 @@ fun LoginPanel(accountInfo: APISupabase.Account?, modifier: Modifier = Modifier,
                         color = Color.White
                     )
 
-                    CounterTokens(accountInfo.tokens_spent)
+                    CounterTokens(nTokensUsed)
                 }
             }
 
@@ -804,6 +803,7 @@ fun LoginPanelPreview() {
             @Suppress("SpellCheckingInspection")
             LoginPanel(
                 null,
+                0,
 
                 modifier = Modifier.fillMaxWidth(),
 
@@ -812,14 +812,8 @@ fun LoginPanelPreview() {
 
             @Suppress("SpellCheckingInspection")
             LoginPanel(
-                APISupabase.Account(
-                    id = 0,
-
-                    username = "PDF file",
-
-                    tokens_spent = 100,
-                    inventory = emptyMap()
-                ),
+                "PDF file",
+                100,
 
                 modifier = Modifier.fillMaxWidth(),
 

@@ -23,6 +23,7 @@ import app.gdt.csgocaseopeningsim.utils.ModelState
 class ModelInventory : ViewModel() {
     var accountInfo: APISupabase.Account? = null; private set
 
+             var nTokensUsed: Int = 0; private set
     lateinit var inventory: Map<String, Map<APICSGO.Skin, Int>> private set
 
     lateinit var categories: Map<String,         String> private set
@@ -51,6 +52,7 @@ class ModelInventory : ViewModel() {
         categories = resBaseWeapons.data.associate { it.category.id to it.category.name }
           rarities = resSkins      .data.associate { it.  rarity.id to it.rarity        }
 
+        nTokensUsed = MLS.nTokensUsed
         val inventoryBasic = MLS.inventoryGet().toMutableMap()
 
         if (idAccount == 0) accountInfo = null
@@ -58,6 +60,8 @@ class ModelInventory : ViewModel() {
             val resAccount = APISupabase.getAccountInfo(idAccount)
             if (resAccount is MNSuccess) {
                 accountInfo = resAccount.data
+
+                nTokensUsed += resAccount.data.tokens_spent
                 inventoryBasic += resAccount.data.inventory
             } else accountInfo = null
         }
