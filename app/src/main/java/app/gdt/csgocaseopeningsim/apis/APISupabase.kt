@@ -106,6 +106,7 @@ object APISupabase {
         return res
     }
 
+    @Suppress("HighComplexityLevel")
     suspend fun tryLoginOrRegister(username: String, password: String): MNResult<Int> {
         @Serializable
         data class IdAndPasswordHash(
@@ -126,6 +127,20 @@ object APISupabase {
 
         if (resIdAndPasswordHash !is MNSuccess) return resIdAndPasswordHash as MNError
         if (resIdAndPasswordHash.data.isEmpty()) {
+            if (password.length < 8) return MNError("Password must be at least 8 characters")
+
+            val hasLowercase = password.any { it.isLowerCase() }
+            if (!hasLowercase) return MNError("Password must have at least 1 lowercase character")
+
+            val hasUppercase = password.any { it.isUpperCase() }
+            if (!hasUppercase) return MNError("Password must have at least 1 uppercase character")
+
+            val hasNumber    = password.any { it.isDigit() }
+            if (!hasNumber) return MNError("Password must have at least 1 number")
+
+            val hasSymbol    = password.any { !it.isLetter() && !it.isDigit() }
+            if (!hasSymbol) return MNError("Password must have at least 1 symbol")
+
             val resAccountInfo = MN.fetchJSON<List<Account>>(
                 URL_ACCOUNTS,
 
