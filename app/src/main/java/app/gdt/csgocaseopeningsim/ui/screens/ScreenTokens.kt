@@ -60,17 +60,29 @@ fun ScreenTokens() {
     }
 
     Column(Modifier.fillMaxSize()) {
-        Row(
+        Column(
             Modifier
                 .padding(
-                       top = 12.dp,
+                    top = 12.dp,
                     bottom =  6.dp
                 )
-                .fillMaxWidth(),
-
-            horizontalArrangement = Arrangement.End
+                .fillMaxWidth()
         ) {
-            CounterTokens(MLS.nTokens, Modifier.padding(end = 18.dp))
+            Text(
+                "Token Clicker",
+
+                modifier =
+                    Modifier
+                        .padding(bottom = 8.dp)
+                        .fillMaxWidth(),
+
+                textAlign = TextAlign.Center,
+
+                style = MaterialTheme.typography.headlineLarge,
+                color = Color.White
+            )
+
+            CounterTokens(MLS.nTokens, Modifier.align(Alignment.End).padding(end = 18.dp))
         }
 
         Column(

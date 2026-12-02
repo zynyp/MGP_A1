@@ -162,6 +162,8 @@ fun ScreenLeaderboard() {
                 }
 
                 is ModelState.Failure -> {
+                    Spacer(Modifier.height(14.dp))
+
                     Text(
                         "Failed to load leaderboard rankings - ${state.res.err}",
 

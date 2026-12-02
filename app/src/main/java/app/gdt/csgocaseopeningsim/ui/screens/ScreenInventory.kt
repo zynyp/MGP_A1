@@ -317,7 +317,7 @@ fun ScreenInventory() {
                 Spacer(Modifier.height(4.dp))
 
                 Text(
-                    "Failed! (${state.res.javaClass.simpleName}) - ${state.res.err}",
+                    "Failed to load inventory - ${state.res.err}",
 
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.error
