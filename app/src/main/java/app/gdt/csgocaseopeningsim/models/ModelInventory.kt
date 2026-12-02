@@ -21,8 +21,7 @@ import app.gdt.csgocaseopeningsim.managers.MR
 import app.gdt.csgocaseopeningsim.utils.ModelState
 
 class ModelInventory : ViewModel() {
-    var accountInfo: APISupabase.Account? = null
-        private set
+    var accountInfo: APISupabase.Account? = null; private set
 
     lateinit var inventory: Map<String, Map<APICSGO.Skin, Int>> private set
 
