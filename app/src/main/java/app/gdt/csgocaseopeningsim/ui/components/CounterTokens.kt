@@ -11,14 +11,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.fillMaxWidth
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.Alignment
 
 import androidx.compose.ui.text.font.FontWeight
 
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 import androidx.compose.ui.res.painterResource
 
@@ -27,25 +26,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 
 import app.gdt.csgocaseopeningsim.R
-
 import app.gdt.csgocaseopeningsim.ui.theme.ThemeMain
-import app.gdt.csgocaseopeningsim.managers.MLS
 
 @Composable
-fun BannerTokens() {
+fun CounterTokens(nTokens: Int, modifier: Modifier = Modifier) {
     Row(
-        Modifier
-            .padding(
-                end = 18.dp,
-
-                   top = 6.dp,
-                bottom = 6.dp
-            )
-
-            .fillMaxWidth(),
-
-        horizontalArrangement = Arrangement.End,
-            verticalAlignment =   Alignment.CenterVertically
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Image(
             painterResource(R.drawable.icon_coin),
@@ -55,20 +42,23 @@ fun BannerTokens() {
         Spacer(Modifier.width(8.dp))
 
         Text(
-            "${MLS.nTokens}",
+            "$nTokens",
 
-            color = Color.White,
+            modifier = Modifier.padding(top = 4.dp),
 
             style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Black
+            fontWeight = FontWeight.Black,
+            lineHeight = 1.sp,
+
+            color = Color.White
         )
     }
 }
 
 @Preview
 @Composable
-fun BannerTokensPreview() {
+fun CounterTokensPreview() {
     ThemeMain {
-        BannerTokens()
+        CounterTokens(100)
     }
 }

@@ -53,7 +53,7 @@ import app.gdt.csgocaseopeningsim.R
 import app.gdt.csgocaseopeningsim.apis.APICSGO
 import app.gdt.csgocaseopeningsim.managers.MLS
 import app.gdt.csgocaseopeningsim.models.ModelHome
-import app.gdt.csgocaseopeningsim.ui.components.BannerTokens
+import app.gdt.csgocaseopeningsim.ui.components.CounterTokens
 import app.gdt.csgocaseopeningsim.ui.components.ImageTrimmed
 import app.gdt.csgocaseopeningsim.utils.ModelState
 import kotlinx.coroutines.launch
@@ -92,7 +92,18 @@ fun ScreenHome() {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        BannerTokens()
+        Row(
+            Modifier
+                .padding(
+                    top = 12.dp,
+                    bottom =  6.dp
+                )
+                .fillMaxWidth(),
+
+            horizontalArrangement = Arrangement.End
+        ) {
+            CounterTokens(MLS.nTokens, Modifier.padding(end = 18.dp))
+        }
 
         Spacer(Modifier.height(8.dp))
 

@@ -1,26 +1,37 @@
 package app.gdt.csgocaseopeningsim.ui.screens
 
-import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.Column
-
-import androidx.compose.material3.MaterialTheme
 
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.fillMaxSize
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Alignment
 
-import androidx.compose.ui.graphics.Color
-
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
 
-import app.gdt.csgocaseopeningsim.ui.components.BannerTokens
+import app.gdt.csgocaseopeningsim.managers.MLS
+import app.gdt.csgocaseopeningsim.ui.components.CounterTokens
 
 @Composable
 fun ScreenTokens() {
     Column(Modifier.fillMaxSize()) {
-        BannerTokens()
+        Row(
+            Modifier
+                .padding(
+                       top = 12.dp,
+                    bottom =  6.dp
+                )
+                .fillMaxWidth(),
+
+            horizontalArrangement = Arrangement.End
+        ) {
+            CounterTokens(MLS.nTokens, Modifier.padding(end = 18.dp))
+        }
 
         Column(
             Modifier
@@ -30,8 +41,7 @@ fun ScreenTokens() {
             horizontalAlignment =   Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Text("Tokens Screen", style = MaterialTheme.typography.headlineLarge, color = Color.White)
-            Text("Hello, world!", style = MaterialTheme.typography.bodyLarge    , color = Color.White)
+
         }
     }
 }
