@@ -22,6 +22,8 @@ import androidx.compose.foundation.lazy.itemsIndexed
 
 import androidx.compose.foundation.layout.Spacer
 
+import androidx.compose.material3.SliderState
+
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 
@@ -61,7 +63,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -75,6 +76,7 @@ import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.util.lerp
 
 import coil3.compose.AsyncImagePainter
@@ -117,7 +119,8 @@ fun ScreenHome() {
         targetValue = if (isOpen) 1.0f else 0.0f
     )
 
-    var isFirstRoll by rememberSaveable { mutableStateOf(true) }
+    var isFirstRoll    by rememberSaveable { mutableStateOf( true) }
+    var    lockRolling by rememberSaveable { mutableStateOf(false) }
     val       tRoll by animateFloatAsState(
         animationSpec = tween(
             durationMillis = 480,
@@ -153,6 +156,37 @@ fun ScreenHome() {
             steps = 0,
             trackRange = 10.0f..maxSliderToken.toFloat()
         )
+    }
+
+    LaunchedEffect(isRolling) {
+        isAppearing = false
+
+        if (!lockRolling) {
+            lockRolling = true
+
+            stateRollSkins.scrollToItem(0)
+
+            stateRollSkins.animateScrollBy(
+                with(density) { 224.0f * 156.dp.toPx() + 64.dp.toPx() - stateRollSkins.layoutInfo.viewportSize.width / 2.0f },
+
+                tween(
+                    durationMillis = 2440,
+                    delayMillis = if (isFirstRoll) 840 else 0,
+
+                    easing = LinearOutSlowInEasing
+                )
+            )
+
+            isFirstRoll = false
+            lockRolling = false
+        }
+
+        delay(540.milliseconds)
+
+        isAppearing = true
+        isRolling = false
+
+        lockRolling = false
     }
 
     Column(Modifier.fillMaxSize()) {
@@ -247,30 +281,6 @@ fun ScreenHome() {
                                                 }
                                             }
                                         )
-                                    }
-
-                                    scopeRoll.launch {
-                                        isAppearing = false
-
-                                        stateRollSkins.scrollToItem(0)
-
-                                        stateRollSkins.animateScrollBy(
-                                            with(density) { 224.0f * 156.dp.toPx() + 64.dp.toPx() - stateRollSkins.layoutInfo.viewportSize.width / 2.0f },
-
-                                            tween(
-                                                durationMillis = 2440,
-                                                delayMillis = if (isFirstRoll) 840 else 0,
-
-                                                easing = LinearOutSlowInEasing
-                                            )
-                                        )
-
-                                        isFirstRoll = false
-
-                                        delay(540.milliseconds)
-
-                                        isAppearing = true
-                                        isRolling = false
                                     }
                                 }
                             ),
