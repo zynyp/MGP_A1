@@ -1,12 +1,14 @@
 package app.gdt.csgocaseopeningsim.models
 
-import androidx.lifecycle.ViewModel
+import kotlin.math.ceil
 
-import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 
 import app.gdt.csgocaseopeningsim.apis.APICSGO
 import app.gdt.csgocaseopeningsim.apis.APISupabase
@@ -19,7 +21,14 @@ import app.gdt.csgocaseopeningsim.managers.MR
 import app.gdt.csgocaseopeningsim.utils.ModelState
 
 class ModelHome : ViewModel() {
+    private companion object {
+        private const val RARITY_TOKEN_START      = 10
+        private const val RARITY_TOKEN_INTERVAL   = 18
+        private const val RARITY_TOKEN_MULTIPLIER = 1.66f
+    }
+
     lateinit var skins: List<APICSGO.Skin> private set
+    lateinit var raritiesAndMax: Map<String, Pair<List<APICSGO.Skin>, Int>>
 
     private val _state = MutableStateFlow<ModelState>(ModelState.Loading)
             val  state = _state.asStateFlow()
@@ -51,6 +60,14 @@ class ModelHome : ViewModel() {
                 MLS.inventoryClear()
             }
         }
+
+        raritiesAndMax =
+            skins
+                .groupBy { it.category.id }
+                .entries
+                .sortedByDescending { it.value.size }
+                .mapIndexed { i, pair -> Pair(pair.key, Pair(pair.value, RARITY_TOKEN_START + ceil(RARITY_TOKEN_INTERVAL * (i + 1) * RARITY_TOKEN_MULTIPLIER).toInt()))  }
+                .associate { it }
 
         _state.value = ModelState.Success
     }
@@ -85,7 +102,7 @@ class ModelHome : ViewModel() {
         }
     }
 
-    suspend fun useTokens(nTokens: Int, onUse: () -> Unit = {}) {
+    suspend fun useTokens(nTokens: Int, onUse: (idSkin: String) -> Unit = {}) {
         val idAccount = MLS.idAccount
 
         MLS.nTokens     -= nTokens
@@ -93,7 +110,12 @@ class ModelHome : ViewModel() {
 
         MR.markStale()
 
-        onUse()
+        val raritiesSelected = raritiesAndMax.filter { it.value.second >= nTokens }.entries.toMutableList()
+        if (raritiesSelected.isEmpty()) raritiesSelected += raritiesAndMax.entries.last()
+
+        val idSkin = raritiesSelected.flatMap { it.value.first }.random().id
+
+        onUse(idSkin)
 
         val res = APISupabase.useTokens(idAccount, MLS.nTokensUsed)
         if (res is MNSuccess) MLS.nTokensUsed = 0
