@@ -165,7 +165,7 @@ fun ScreenLeaderboard() {
                     Spacer(Modifier.height(14.dp))
 
                     Text(
-                        "Failed to load leaderboard rankings - ${state.res.err}",
+                        "Failed to load leaderboard rankings - [${state.res.javaClass.simpleName}] ${state.res.err}",
 
                         modifier = Modifier.padding(horizontal = 18.dp),
 
