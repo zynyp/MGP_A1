@@ -4,6 +4,8 @@ import kotlin.math.max
 
 import kotlinx.coroutines.launch
 
+import android.content.res.Configuration
+
 import androidx.compose.material3.Text
 import androidx.compose.material3.Button
 import androidx.compose.foundation.Image
@@ -17,7 +19,7 @@ import androidx.compose.foundation.lazy.items
 
 import androidx.compose.foundation.layout.Spacer
 
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.ui.platform.LocalConfiguration
 
 import androidx.compose.material3.MaterialTheme
 
@@ -36,6 +38,8 @@ import androidx.compose.ui.Alignment
 
 import androidx.compose.ui.text.style.TextAlign
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
+
 import androidx.compose.ui.graphics.Color
 
 import androidx.compose.ui.res.painterResource
@@ -48,6 +52,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 import androidx.compose.runtime.remember
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableStateOf
@@ -59,6 +64,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.foundation.background
 import androidx.compose.ui.util.lerp
 
 import coil3.compose.AsyncImagePainter
@@ -74,10 +80,13 @@ import app.gdt.csgocaseopeningsim.ui.components.CounterTokens
 import app.gdt.csgocaseopeningsim.ui.components.ImageTrimmed
 
 import app.gdt.csgocaseopeningsim.utils.ModelState
+import app.gdt.csgocaseopeningsim.utils.animateScrollToCenterBy
 
 @Suppress("HighComplexityLevel")
 @Composable
 fun ScreenHome() {
+    val config = LocalConfiguration.current
+
     val model: ModelHome = viewModel()
     val modelState by model.state.collectAsStateWithLifecycle()
 
@@ -96,7 +105,19 @@ fun ScreenHome() {
         targetValue = if (isOpen) 1.0f else 0.0f
     )
 
-    val listRollSkins = remember { mutableStateListOf<APICSGO.Skin>() }
+    val tRoll by animateFloatAsState(
+        animationSpec = tween(
+            durationMillis = 480,
+            delayMillis = 540,
+
+            easing = FastOutSlowInEasing
+        ),
+
+        targetValue = if (isOpen) 1.0f else 0.0f
+    )
+
+    val  listRollSkins = remember { mutableStateListOf<APICSGO.Skin>() }
+    val stateRollSkins = rememberLazyListState()
 
     val maxSliderToken = remember { mutableIntStateOf(max(MLS.nTokens, 10)) }
     val stateSliderToken = rememberSliderState(
@@ -178,9 +199,9 @@ fun ScreenHome() {
                                             onUse = { idSkin ->
                                                 scopeRoll.launch {
                                                     listRollSkins.clear()
-                                                    listRollSkins.addAll(List(100) { model.skins.random() })
+                                                    listRollSkins.addAll(List(240) { model.skins.random() })
 
-                                                    listRollSkins[90] = model.skins.find { idSkin == it.id }!!
+                                                    listRollSkins[224] = model.skins.find { idSkin == it.id }!!
 
                                                     maxSliderToken.intValue = max(MLS.nTokens, 10)
                                                     stateSliderToken.value =
@@ -192,6 +213,18 @@ fun ScreenHome() {
                                                     model.addSkin(idSkin)
                                                 }
                                             }
+                                        )
+                                    }
+
+                                    scopeRoll.launch {
+                                        stateRollSkins.animateScrollToCenterBy(
+                                            90,
+                                            tween(
+                                                durationMillis = 1240,
+                                                delayMillis = 840,
+
+                                                easing = FastOutSlowInEasing
+                                            )
                                         )
                                     }
                                 }
@@ -209,9 +242,9 @@ fun ScreenHome() {
                                     .widthIn(max = 308.dp)
                                     .fillMaxSize()
                                     .graphicsLayer {
-                                        val scale = lerp(1.0f, 0.76f, tOpen)
+                                        val scale = lerp(1.0f, if (config.orientation == Configuration.ORIENTATION_LANDSCAPE) 0.0f else 0.76f, tOpen)
 
-                                        translationY = 332.0f * tOpen
+                                        translationY = if (config.orientation == Configuration.ORIENTATION_LANDSCAPE) 0.0f else 384.0f * tOpen
 
                                         scaleX = scale
                                         scaleY = scale
@@ -220,35 +253,48 @@ fun ScreenHome() {
 
                         if (isOpen) {
                             LazyRow(
+                                state = stateRollSkins,
                                 modifier =
-                                    Modifier.fillMaxWidth(),
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .graphicsLayer { translationX = (1.0f - tRoll) * stateRollSkins.layoutInfo.viewportSize.width },
 
                                 horizontalArrangement = Arrangement.spacedBy(28.dp),
 
 //                                userScrollEnabled = false
                             ) {
                                 items(items = listRollSkins) {
-                                    var canLoad by remember { mutableStateOf(false) }
+                                    var isLoading by remember { mutableStateOf(false) }
 
-                                    ImageTrimmed(
-                                        it.image,
-                                        description = it.name,
-
-                                        modifier = Modifier.size(128.dp),
-
-                                        onState = { state -> canLoad = state !is AsyncImagePainter.State.Success }
-                                    )
-
-                                    if (canLoad)
+                                    Row {
                                         ImageTrimmed(
-                                            R.drawable.img_gun_loading,
-                                            description = "Loading gun...",
+                                            it.image,
+                                            description = it.name,
 
-                                            modifier = Modifier.size(128.dp)
+                                            modifier = Modifier.size((if (isLoading) 0 else 128).dp),
+
+                                            onState = { state -> isLoading = state !is AsyncImagePainter.State.Success }
                                         )
+
+                                        if (isLoading)
+                                            ImageTrimmed(
+                                                R.drawable.img_gun_loading,
+                                                description = "Loading gun...",
+
+                                                modifier = Modifier.size(128.dp)
+                                            )
+                                        }
                                 }
                             }
                         }
+
+                        if (isOpen)
+                            Box(
+                                Modifier
+                                    .size(2.dp, 144.dp)
+                                    .graphicsLayer { alpha = tOpen * 1.0f }
+                                    .background(Color.White)
+                            )
 
                         Text(
                             "Click to open",
@@ -256,9 +302,7 @@ fun ScreenHome() {
                             modifier =
                                 Modifier
                                     .padding(top = 284.dp)
-                                    .graphicsLayer {
-                                        alpha = 1.0f - 1.0f * tOpen
-                                    },
+                                    .graphicsLayer { alpha = 1.0f - 1.0f * tOpen },
 
                             style = MaterialTheme.typography.headlineMedium,
                             color = Color.White
