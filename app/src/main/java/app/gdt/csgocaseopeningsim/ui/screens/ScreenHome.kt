@@ -15,11 +15,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 
 import androidx.compose.foundation.layout.Spacer
 
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 
 import androidx.compose.material3.MaterialTheme
 
@@ -31,6 +32,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 
 import androidx.compose.foundation.layout.Arrangement
@@ -64,7 +66,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.foundation.background
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.ui.util.lerp
 
 import coil3.compose.AsyncImagePainter
@@ -80,12 +83,12 @@ import app.gdt.csgocaseopeningsim.ui.components.CounterTokens
 import app.gdt.csgocaseopeningsim.ui.components.ImageTrimmed
 
 import app.gdt.csgocaseopeningsim.utils.ModelState
-import app.gdt.csgocaseopeningsim.utils.animateScrollToCenterBy
 
 @Suppress("HighComplexityLevel")
 @Composable
 fun ScreenHome() {
-    val config = LocalConfiguration.current
+    val  config = LocalConfiguration.current
+    val density = LocalDensity      .current
 
     val model: ModelHome = viewModel()
     val modelState by model.state.collectAsStateWithLifecycle()
@@ -217,15 +220,17 @@ fun ScreenHome() {
                                     }
 
                                     scopeRoll.launch {
-                                        stateRollSkins.animateScrollToCenterBy(
-                                            90,
+                                        stateRollSkins.scrollToItem(0)
+
+                                        stateRollSkins.animateScrollBy(
+                                            with(density) { 224.0f * 156.dp.toPx() + 64.dp.toPx() - stateRollSkins.layoutInfo.viewportSize.width / 2.0f },
+
                                             tween(
-                                                durationMillis = 1240,
+                                                durationMillis = 2440,
                                                 delayMillis = 840,
 
-                                                easing = FastOutSlowInEasing
-                                            )
-                                        )
+                                                easing = LinearOutSlowInEasing
+                                            ))
                                     }
                                 }
                             ),
@@ -261,20 +266,31 @@ fun ScreenHome() {
 
                                 horizontalArrangement = Arrangement.spacedBy(28.dp),
 
-//                                userScrollEnabled = false
+                                userScrollEnabled = false
                             ) {
-                                items(items = listRollSkins) {
+                                itemsIndexed(items = listRollSkins) { i, skin ->
                                     var isLoading by remember { mutableStateOf(false) }
 
                                     Row {
-                                        ImageTrimmed(
-                                            it.image,
-                                            description = it.name,
+                                        if (i == 224)
+                                            ImageTrimmed(
+                                                R.drawable.img_test,
+                                                description = skin.name,
 
-                                            modifier = Modifier.size((if (isLoading) 0 else 128).dp),
+                                                modifier = Modifier.size((if (isLoading) 0 else 128).dp),
 
-                                            onState = { state -> isLoading = state !is AsyncImagePainter.State.Success }
-                                        )
+//                                                onState = { state -> isLoading = state !is AsyncImagePainter.State.Success }
+                                            )
+                                        else
+                                            ImageTrimmed(
+                                                skin.image,
+                                                description = skin.name,
+
+                                                modifier = Modifier.size((if (isLoading) 0 else 128).dp),
+
+                                                onState = { state -> isLoading = state !is AsyncImagePainter.State.Success }
+                                            )
+
 
                                         if (isLoading)
                                             ImageTrimmed(
