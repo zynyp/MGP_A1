@@ -22,9 +22,9 @@ Here is some guides on how to build and run the app
 
 ## Demo and Error Handling
 
-![Demo Video](/assets/demo.mp4)
+![Demo Video](assets/demo.mp4)
 
-![Error Handling Video](/assets/error-handling.mp4)
+![Error Handling Video](assets/error-handling.mp4)
 
 ## Contributions
 
