@@ -1,6 +1,7 @@
 package app.gdt.csgocaseopeningsim.ui.screens
 
 import kotlin.math.max
+
 import kotlinx.coroutines.launch
 
 import androidx.compose.material3.Text
@@ -11,6 +12,8 @@ import androidx.compose.material3.Slider
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 
 import androidx.compose.foundation.layout.Spacer
 
@@ -23,6 +26,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.clickable
@@ -47,6 +51,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 
@@ -55,15 +61,21 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.ui.util.lerp
 
+import coil3.compose.AsyncImagePainter
+
 import app.gdt.csgocaseopeningsim.R
+
+import app.gdt.csgocaseopeningsim.apis.APICSGO
 
 import app.gdt.csgocaseopeningsim.managers.MLS
 import app.gdt.csgocaseopeningsim.models.ModelHome
 
 import app.gdt.csgocaseopeningsim.ui.components.CounterTokens
+import app.gdt.csgocaseopeningsim.ui.components.ImageTrimmed
 
 import app.gdt.csgocaseopeningsim.utils.ModelState
 
+@Suppress("HighComplexityLevel")
 @Composable
 fun ScreenHome() {
     val model: ModelHome = viewModel()
@@ -72,29 +84,34 @@ fun ScreenHome() {
     val scopeRoll   = rememberCoroutineScope()
     val scopeReload = rememberCoroutineScope()
 
+    var isRolling by remember { mutableStateOf(false) }
+
     var isOpen by remember { mutableStateOf(false) }
     val  tOpen by animateFloatAsState(
         animationSpec = tween(
-            durationMillis = 600,
+            durationMillis = 640,
             easing = FastOutSlowInEasing
         ),
 
         targetValue = if (isOpen) 1.0f else 0.0f
     )
 
+    val listRollSkins = remember { mutableStateListOf<APICSGO.Skin>() }
+
+    val maxSliderToken = remember { mutableIntStateOf(max(MLS.nTokens, 10)) }
     val stateSliderToken = rememberSliderState(
         value = 10.0f,
 
         steps = 0,
-        trackRange = 10.0f..max(MLS.nTokens.toFloat(), 10.0f)
+        trackRange = 10.0f..maxSliderToken.intValue.toFloat()
     )
 
     Column(Modifier.fillMaxSize()) {
         Column(
             Modifier
                 .padding(
-                       top = 12.dp,
-                    bottom =  6.dp
+                    top = 12.dp,
+                    bottom = 6.dp
                 )
                 .fillMaxWidth()
         ) {
@@ -112,7 +129,9 @@ fun ScreenHome() {
                 color = Color.White
             )
 
-            CounterTokens(MLS.nTokens, Modifier.align(Alignment.End).padding(end = 18.dp))
+            CounterTokens(MLS.nTokens, Modifier
+                .align(Alignment.End)
+                .padding(end = 18.dp))
         }
 
         when (val state = modelState) {
@@ -144,16 +163,36 @@ fun ScreenHome() {
                                 indication = null,
 
                                 onClick = {
+                                    if (isRolling) return@clickable
+                                    isRolling = true
+
                                     if (MLS.nTokens < 10) return@clickable
                                     isOpen = true
 
                                     val nTokensUsed = stateSliderToken.value.toInt()
 
-                                    val idSkin = model.skins.random().id
-
                                     scopeRoll.launch {
-                                        model.useTokens(nTokensUsed)
-                                        model.addSkin(idSkin)
+                                        model.useTokens(
+                                            nTokensUsed,
+
+                                            onUse = { idSkin ->
+                                                scopeRoll.launch {
+                                                    listRollSkins.clear()
+                                                    listRollSkins.addAll(List(100) { model.skins.random() })
+
+                                                    listRollSkins[90] = model.skins.find { idSkin == it.id }!!
+
+                                                    maxSliderToken.intValue = max(MLS.nTokens, 10)
+                                                    stateSliderToken.value =
+                                                        stateSliderToken.value.coerceIn(
+                                                            10.0f,
+                                                            maxSliderToken.intValue.toFloat()
+                                                        )
+
+                                                    model.addSkin(idSkin)
+                                                }
+                                            }
+                                        )
                                     }
                                 }
                             ),
@@ -170,14 +209,46 @@ fun ScreenHome() {
                                     .widthIn(max = 308.dp)
                                     .fillMaxSize()
                                     .graphicsLayer {
-                                        val scale = lerp(1.0f, 0.64f, tOpen)
+                                        val scale = lerp(1.0f, 0.76f, tOpen)
 
-                                        translationY = 384.0f * tOpen
+                                        translationY = 332.0f * tOpen
 
                                         scaleX = scale
                                         scaleY = scale
                                     }
                         )
+
+                        if (isOpen) {
+                            LazyRow(
+                                modifier =
+                                    Modifier.fillMaxWidth(),
+
+                                horizontalArrangement = Arrangement.spacedBy(28.dp),
+
+//                                userScrollEnabled = false
+                            ) {
+                                items(items = listRollSkins) {
+                                    var canLoad by remember { mutableStateOf(false) }
+
+                                    ImageTrimmed(
+                                        it.image,
+                                        description = it.name,
+
+                                        modifier = Modifier.size(128.dp),
+
+                                        onState = { state -> canLoad = state !is AsyncImagePainter.State.Success }
+                                    )
+
+                                    if (canLoad)
+                                        ImageTrimmed(
+                                            R.drawable.img_gun_loading,
+                                            description = "Loading gun...",
+
+                                            modifier = Modifier.size(128.dp)
+                                        )
+                                }
+                            }
+                        }
 
                         Text(
                             "Click to open",
