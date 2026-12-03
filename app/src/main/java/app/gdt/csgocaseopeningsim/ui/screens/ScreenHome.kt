@@ -97,6 +97,8 @@ fun ScreenHome() {
     val  config = LocalConfiguration.current
     val density = LocalDensity      .current
 
+    val isLandscape = config.orientation == Configuration.ORIENTATION_LANDSCAPE
+
     val model: ModelHome = viewModel()
     val modelState by model.state.collectAsStateWithLifecycle()
 
@@ -283,9 +285,9 @@ fun ScreenHome() {
                                     .widthIn(max = 308.dp)
                                     .fillMaxSize()
                                     .graphicsLayer {
-                                        val scale = lerp(if (config.orientation == Configuration.ORIENTATION_LANDSCAPE) 1.64f else 1.0f, if (config.orientation == Configuration.ORIENTATION_LANDSCAPE) 0.0f else 0.76f, tOpen)
+                                        val scale = lerp(if (isLandscape) 1.64f else 1.0f, if (isLandscape) 0.0f else 0.76f, tOpen)
 
-                                        translationY = if (config.orientation == Configuration.ORIENTATION_LANDSCAPE) -48.0f else 384.0f * tOpen
+                                        translationY = if (isLandscape) -48.0f else 384.0f * tOpen
 
                                         scaleX = scale
                                         scaleY = scale
@@ -300,7 +302,7 @@ fun ScreenHome() {
                                         .fillMaxWidth()
                                         .graphicsLayer {
                                             translationX = (1.0f - tRoll) * stateRollSkins.layoutInfo.viewportSize.width
-                                            translationY = if (config.orientation == Configuration.ORIENTATION_LANDSCAPE) -48.0f else 0.0f
+                                            translationY = if (isLandscape) -48.0f else 0.0f
                                         },
 
                                 horizontalArrangement = Arrangement.spacedBy(28.dp),
@@ -320,7 +322,7 @@ fun ScreenHome() {
                                                     .size((if (isLoading) 0 else 128).dp)
                                                     .graphicsLayer {
                                                         if (i == 224) {
-                                                            val scale = 1.0f + (if (config.orientation == Configuration.ORIENTATION_LANDSCAPE) 0.42f else 0.54f) * tAppear
+                                                            val scale = 1.0f + (if (isLandscape) 0.42f else 0.54f) * tAppear
 
                                                             scaleX = scale
                                                             scaleY = scale
@@ -340,7 +342,7 @@ fun ScreenHome() {
                                                         .size(128.dp)
                                                         .graphicsLayer {
                                                             if (i == 224) {
-                                                                val scale = 1.0f + (if (config.orientation == Configuration.ORIENTATION_LANDSCAPE) 0.42f else 0.54f) * tAppear
+                                                                val scale = 1.0f + (if (isLandscape) 0.42f else 0.54f) * tAppear
 
                                                                 scaleX = scale
                                                                 scaleY = scale
@@ -357,7 +359,7 @@ fun ScreenHome() {
                                 Modifier
                                     .size(2.dp, 144.dp)
                                     .graphicsLayer {
-                                        translationY = if (config.orientation == Configuration.ORIENTATION_LANDSCAPE) -48.0f else 0.0f
+                                        translationY = if (isLandscape) -48.0f else 0.0f
                                         alpha = tOpen * (1.0f - tAppear) * 1.0f
                                     }
                                     .background(Color.White)
@@ -368,10 +370,10 @@ fun ScreenHome() {
 
                             modifier =
                                 Modifier
-                                    .padding(top = (if (config.orientation == Configuration.ORIENTATION_LANDSCAPE) 0 else 284).dp)
+                                    .padding(top = (if (isLandscape) 0 else 284).dp)
                                     .graphicsLayer { alpha = 1.0f - 1.0f * tOpen },
 
-                            style = if (config.orientation == Configuration.ORIENTATION_LANDSCAPE) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
+                            style = if (isLandscape) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
                             color = Color.White
                         )
 
@@ -381,10 +383,10 @@ fun ScreenHome() {
 
                                 modifier =
                                     Modifier
-                                        .padding(bottom = (if (config.orientation == Configuration.ORIENTATION_LANDSCAPE) 0 else 284).dp)
+                                        .padding(bottom = (if (isLandscape) 0 else 284).dp)
                                         .graphicsLayer { alpha = 1.0f * tAppear },
 
-                                style = if (config.orientation == Configuration.ORIENTATION_LANDSCAPE) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
+                                style = if (isLandscape) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
                                 color = Color(colorNameSelected)
                             )
                     }
