@@ -112,14 +112,14 @@ class ModelTokens(app: Application) : AndroidViewModel(app) {
 
                 if (tier > 0 && _amtProgress.value <= 0.0f) {
                     tier--
-                    _amtProgress.value = amtMax / 3.0f
+                    _amtProgress.value = if (tier == 0) 0.0f else amtMax / 3.0f
                 }
 
                 if (_amtProgress.value > amtMax) {
                     MLS.nTokens += nTokensEarnable
 
                     tier++
-                    _amtProgress.value = if (tier == 0) 0.0f else amtMax / 2.0f
+                    _amtProgress.value = amtMax / 2.0f
                 }
 
                 delay(16.milliseconds)
