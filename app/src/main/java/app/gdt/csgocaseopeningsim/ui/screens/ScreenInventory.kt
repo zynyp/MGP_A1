@@ -1,6 +1,5 @@
 package app.gdt.csgocaseopeningsim.ui.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.Text
 import androidx.compose.material3.Button
 import androidx.compose.material3.TextButton
@@ -40,6 +39,9 @@ import androidx.compose.ui.window.DialogProperties
 
 import androidx.compose.ui.window.DialogWindowProvider
 
+import android.content.res.Configuration
+import androidx.compose.ui.platform.LocalConfiguration
+
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -67,6 +69,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.text.input.TextObfuscationMode
 
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.BorderStroke
 
 import androidx.compose.ui.graphics.Color
 
@@ -80,6 +83,7 @@ import androidx.compose.runtime.setValue
 
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.mutableStateOf
 
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -87,8 +91,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
-
-import androidx.compose.foundation.text.input.rememberTextFieldState
 
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.fromHtml
@@ -131,6 +133,10 @@ import app.gdt.csgocaseopeningsim.utils.ModelState
 @Suppress("HighComplexityLevel")
 @Composable
 fun ScreenInventory() {
+    val config = LocalConfiguration.current
+
+    val isLandscape = config.orientation == Configuration.ORIENTATION_LANDSCAPE
+
     val model: ModelInventory = viewModel()
     val modelState by model.state.collectAsStateWithLifecycle()
 
@@ -148,7 +154,7 @@ fun ScreenInventory() {
 
             modifier =
                 Modifier
-                    .padding(top = 12.dp)
+                    .padding(top = (if (isLandscape) 6 else 12).dp)
                     .fillMaxWidth(),
 
             textAlign = TextAlign.Center,
@@ -207,7 +213,7 @@ fun ScreenInventory() {
                         }
                     )
 
-                    Spacer(Modifier.height(24.dp))
+                    Spacer(Modifier.height(if (isLandscape) 12.dp else 24.dp))
 
                     LazyRow {
                         item { TabFilter("All", isOutlined = filterIdCategory == null, onClick = { filterIdCategory = null }) }
@@ -261,7 +267,7 @@ fun ScreenInventory() {
                 Spacer(Modifier.height(12.dp))
 
                 LazyVerticalGrid(
-                    GridCells.Fixed(4),
+                    GridCells.Fixed(if (isLandscape) 8 else 4),
 
                     modifier = Modifier.padding(horizontal = 12.dp),
 
@@ -501,115 +507,228 @@ fun ItemDescription(name: String, description: String, textRarity: String, color
 @Suppress("HighComplexityLevel")
 @Composable
 fun LoginPanel(username: String?, nTokensUsed: Int, modifier: Modifier = Modifier, errMsg: String = "", onLogin: (username: String, password: String) -> Unit = { _, _ -> }, onLogout: () -> Unit = {}) {
+    val config = LocalConfiguration.current
+
+    val isLandscape = config.orientation == Configuration.ORIENTATION_LANDSCAPE
+
     if (username == null) {
         val stateUsername = rememberTextFieldState(initialText = "")
         val statePassword = rememberTextFieldState(initialText = "")
 
         var showPassword by rememberSaveable { mutableStateOf(false) }
 
-        Column(
-            modifier = modifier,
-            verticalArrangement = Arrangement.spacedBy(2.dp)
-        ) {
-            OutlinedTextField(
-                modifier =
-                    Modifier
-                        .padding(horizontal = 56.dp)
-                        .fillMaxWidth()
-                        .height(42.dp),
+        if (isLandscape) {
+            Row(
+                modifier = modifier.padding(horizontal = 24.dp)
+            ) {
+                Column(Modifier.weight(1.0f)) {
+                    OutlinedTextField(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .height(36.dp),
 
-                state = stateUsername,
+                        state = stateUsername,
 
-                label = { Text("Username") },
+                        label = { Text("Username") },
 
-                contentPadding = OutlinedTextFieldDefaults.contentPaddingWithLabel(
-                    top = 0.dp,
-                    bottom = 0.dp
-                ),
+                        contentPadding = OutlinedTextFieldDefaults.contentPaddingWithLabel(
+                            top = 0.dp,
+                            bottom = 0.dp
+                        ),
 
-                textStyle = MaterialTheme.typography.bodyMedium,
-                colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedTextColor = Color.White,
-                    focusedTextColor = Color.White,
+                        textStyle = MaterialTheme.typography.bodyMedium,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            unfocusedTextColor = Color.White,
+                            focusedTextColor = Color.White,
 
-                    unfocusedBorderColor = Color.White,
-                    unfocusedLabelColor = Color.White
-                ),
+                            unfocusedBorderColor = Color.White,
+                            unfocusedLabelColor = Color.White
+                        ),
 
-                lineLimits = TextFieldLineLimits.SingleLine
-            )
+                        lineLimits = TextFieldLineLimits.SingleLine
+                    )
 
-            OutlinedSecureTextField(
-                modifier =
-                    Modifier
-                        .padding(horizontal = 56.dp)
-                        .fillMaxWidth()
-                        .height(42.dp),
+                    OutlinedSecureTextField(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .height(36.dp),
 
-                state = statePassword,
+                        state = statePassword,
 
-                label = { Text("Password") },
+                        label = { Text("Password") },
 
-                contentPadding = OutlinedTextFieldDefaults.contentPaddingWithLabel(
-                    top = 0.dp,
-                    bottom = 0.dp
-                ),
+                        contentPadding = OutlinedTextFieldDefaults.contentPaddingWithLabel(
+                            top = 0.dp,
+                            bottom = 0.dp
+                        ),
 
-                colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedTextColor = Color.White,
-                    focusedTextColor = Color.White,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            unfocusedTextColor = Color.White,
+                            focusedTextColor = Color.White,
 
-                    unfocusedBorderColor = Color.White,
-                    unfocusedLabelColor = Color.White
-                ),
+                            unfocusedBorderColor = Color.White,
+                            unfocusedLabelColor = Color.White
+                        ),
 
-                textObfuscationMode =
-                    if (showPassword) TextObfuscationMode.Visible
-                    else              TextObfuscationMode.RevealLastTyped,
+                        textObfuscationMode =
+                            if (showPassword) TextObfuscationMode.Visible
+                            else TextObfuscationMode.RevealLastTyped,
 
-                trailingIcon = {
-                    IconButton(onClick = { showPassword = !showPassword }) {
-                        Icon(
-                            imageVector =
-                                if (showPassword) Icons.Default.Visibility
-                                else              Icons.Default.VisibilityOff,
+                        trailingIcon = {
+                            IconButton(onClick = { showPassword = !showPassword }) {
+                                Icon(
+                                    imageVector =
+                                        if (showPassword) Icons.Default.Visibility
+                                        else Icons.Default.VisibilityOff,
 
-                            modifier = Modifier.size(12.dp),
+                                    modifier = Modifier.size(12.dp),
 
-                            tint = Color.White,
+                                    tint = Color.White,
 
-                            contentDescription =
-                                if (showPassword)   "Hide password"
-                                else              "Reveal password"
+                                    contentDescription =
+                                        if (showPassword) "Hide password"
+                                        else "Reveal password"
+                                )
+                            }
+                        }
+                    )
+                }
+
+                Spacer(Modifier.width(14.dp))
+
+                Column(Modifier.width(244.dp)) {
+                    if (errMsg.isNotEmpty()) {
+                        Spacer(Modifier.height(6.dp))
+
+                        Text(
+                            errMsg,
+
+                            modifier = Modifier.fillMaxWidth(),
+
+                            style = MaterialTheme.typography.bodyLarge,
+                            textAlign = TextAlign.Center,
+
+                            color = MaterialTheme.colorScheme.error
                         )
                     }
+
+                    Button(
+                        modifier = Modifier.align(Alignment.CenterHorizontally),
+                        onClick = {
+                            onLogin(stateUsername.text.toString(), statePassword.text.toString())
+                        }
+                    ) {
+                        Text("Login/Register")
+                    }
                 }
-            )
-
-            if (errMsg.isNotEmpty()) {
-                Spacer(Modifier.height(6.dp))
-
-                Text(
-                    errMsg,
-
-                    modifier = Modifier.fillMaxWidth(),
-
-                    style = MaterialTheme.typography.bodyLarge,
-                    textAlign = TextAlign.Center,
-
-                    color = MaterialTheme.colorScheme.error
-                )
             }
-
-            Spacer(Modifier.height(8.dp))
-
-            Button(
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-                onClick = {
-                    onLogin(stateUsername.text.toString(), statePassword.text.toString())
-                }
+        } else {
+            Column(
+                modifier = modifier,
+                verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                Text("Login/Register")
+                OutlinedTextField(
+                    modifier =
+                        Modifier
+                            .padding(horizontal = 56.dp)
+                            .fillMaxWidth()
+                            .height(42.dp),
+
+                    state = stateUsername,
+
+                    label = { Text("Username") },
+
+                    contentPadding = OutlinedTextFieldDefaults.contentPaddingWithLabel(
+                        top = 0.dp,
+                        bottom = 0.dp
+                    ),
+
+                    textStyle = MaterialTheme.typography.bodyMedium,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        unfocusedTextColor = Color.White,
+                        focusedTextColor = Color.White,
+
+                        unfocusedBorderColor = Color.White,
+                        unfocusedLabelColor = Color.White
+                    ),
+
+                    lineLimits = TextFieldLineLimits.SingleLine
+                )
+
+                OutlinedSecureTextField(
+                    modifier =
+                        Modifier
+                            .padding(horizontal = 56.dp)
+                            .fillMaxWidth()
+                            .height(42.dp),
+
+                    state = statePassword,
+
+                    label = { Text("Password") },
+
+                    contentPadding = OutlinedTextFieldDefaults.contentPaddingWithLabel(
+                        top = 0.dp,
+                        bottom = 0.dp
+                    ),
+
+                    colors = OutlinedTextFieldDefaults.colors(
+                        unfocusedTextColor = Color.White,
+                        focusedTextColor = Color.White,
+
+                        unfocusedBorderColor = Color.White,
+                        unfocusedLabelColor = Color.White
+                    ),
+
+                    textObfuscationMode =
+                        if (showPassword) TextObfuscationMode.Visible
+                        else              TextObfuscationMode.RevealLastTyped,
+
+                    trailingIcon = {
+                        IconButton(onClick = { showPassword = !showPassword }) {
+                            Icon(
+                                imageVector =
+                                    if (showPassword) Icons.Default.Visibility
+                                    else              Icons.Default.VisibilityOff,
+
+                                modifier = Modifier.size(12.dp),
+
+                                tint = Color.White,
+
+                                contentDescription =
+                                    if (showPassword)   "Hide password"
+                                    else              "Reveal password"
+                            )
+                        }
+                    }
+                )
+
+                if (errMsg.isNotEmpty()) {
+                    Spacer(Modifier.height(6.dp))
+
+                    Text(
+                        errMsg,
+
+                        modifier = Modifier.fillMaxWidth(),
+
+                        style = MaterialTheme.typography.bodyLarge,
+                        textAlign = TextAlign.Center,
+
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+
+                Spacer(Modifier.height(8.dp))
+
+                Button(
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                    onClick = {
+                        onLogin(stateUsername.text.toString(), statePassword.text.toString())
+                    }
+                ) {
+                    Text("Login/Register")
+                }
             }
         }
     } else {
@@ -653,16 +772,29 @@ fun LoginPanel(username: String?, nTokensUsed: Int, modifier: Modifier = Modifie
                     )
 
                     CounterTokens(nTokensUsed)
+
+                    if (isLandscape) {
+                        Spacer(Modifier.width(8.dp))
+
+                        Button(
+                            modifier = Modifier.align(Alignment.CenterVertically),
+                            onClick = onLogout
+                        ) {
+                            Text("Log Out")
+                        }
+                    }
                 }
             }
 
-            Spacer(Modifier.height(8.dp))
+            if (!isLandscape) {
+                Spacer(Modifier.height(8.dp))
 
-            Button(
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-                onClick = onLogout
-            ) {
-                Text("Log Out")
+                Button(
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                    onClick = onLogout
+                ) {
+                    Text("Log Out")
+                }
             }
         }
     }
