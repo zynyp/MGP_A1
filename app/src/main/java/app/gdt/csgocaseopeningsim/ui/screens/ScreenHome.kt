@@ -159,6 +159,8 @@ fun ScreenHome() {
     }
 
     LaunchedEffect(isRolling) {
+        if (!isRolling) return@LaunchedEffect
+
         isAppearing = false
 
         if (!lockRolling) {
@@ -382,7 +384,10 @@ fun ScreenHome() {
 
                             modifier =
                                 Modifier
-                                    .padding(top = (if (isLandscape) 0 else 284).dp)
+                                    .padding(
+                                           top = (if (isLandscape)  0 else 284).dp,
+                                        bottom = (if (isLandscape) 32 else   0).dp
+                                    )
                                     .graphicsLayer { alpha = 1.0f - 1.0f * tOpen },
 
                             style = if (isLandscape) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
@@ -392,7 +397,7 @@ fun ScreenHome() {
                         if (isAppearing)
                             Column(
                                 modifier = Modifier
-                                    .padding(bottom = (if (isLandscape) 0 else 284).dp)
+                                    .padding(bottom = (if (isLandscape) 16 else 284).dp)
                                     .fillMaxWidth()
                                     .graphicsLayer { alpha = 1.0f * tAppear },
 
