@@ -46,6 +46,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.interaction.MutableInteractionSource
 
 import androidx.compose.ui.graphics.Color
+import androidx.core.graphics.toColorInt
+import androidx.compose.ui.graphics.toColorLong
 
 import androidx.compose.ui.res.painterResource
 
@@ -57,11 +59,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -99,9 +103,9 @@ fun ScreenHome() {
     val scopeRoll   = rememberCoroutineScope()
     val scopeReload = rememberCoroutineScope()
 
-    var isRolling by remember { mutableStateOf(false) }
+    var isRolling by rememberSaveable { mutableStateOf(false) }
 
-    var isOpen by remember { mutableStateOf(false) }
+    var isOpen by rememberSaveable { mutableStateOf(false) }
     val  tOpen by animateFloatAsState(
         animationSpec = tween(
             durationMillis = 640,
@@ -111,7 +115,7 @@ fun ScreenHome() {
         targetValue = if (isOpen) 1.0f else 0.0f
     )
 
-    var isFirstRoll by remember { mutableStateOf(true) }
+    var isFirstRoll by rememberSaveable { mutableStateOf(true) }
     val       tRoll by animateFloatAsState(
         animationSpec = tween(
             durationMillis = 480,
@@ -123,7 +127,7 @@ fun ScreenHome() {
         targetValue = if (isOpen) 1.0f else 0.0f
     )
 
-    var isAppearing by remember { mutableStateOf(false) }
+    var isAppearing by rememberSaveable { mutableStateOf(false) }
     val  tAppear    by animateFloatAsState(
         animationSpec = tween(
             durationMillis = if (isAppearing) 1160 else 0,
@@ -133,10 +137,13 @@ fun ScreenHome() {
         targetValue = if (isAppearing) 1.0f else 0.0f
     )
 
-    val  listRollSkins = remember { mutableStateListOf<APICSGO.Skin>() }
+    var  textNameSelected by rememberSaveable { mutableStateOf("") }
+    var colorNameSelected by rememberSaveable { mutableLongStateOf(Color.Transparent.toColorLong()) }
+
+    val  listRollSkins = rememberSaveable { mutableStateListOf<APICSGO.Skin>() }
     val stateRollSkins = rememberLazyListState()
 
-    val   maxSliderToken = remember { mutableIntStateOf(max(MLS.nTokens, 10)) }
+    val   maxSliderToken = rememberSaveable { mutableIntStateOf(max(MLS.nTokens, 10)) }
     val stateSliderToken = rememberSliderState(
         value = 10.0f,
 
@@ -218,7 +225,12 @@ fun ScreenHome() {
                                                     listRollSkins.clear()
                                                     listRollSkins.addAll(List(240) { model.skins.random() })
 
-                                                    listRollSkins[224] = model.skins.find { idSkin == it.id }!!
+                                                    val skin = model.skins.find { idSkin == it.id }!!
+
+                                                    listRollSkins[224] = skin
+
+                                                     textNameSelected = skin.name
+                                                    colorNameSelected = skin.rarity.color.toColorInt().toLong()
 
                                                     maxSliderToken.intValue = max(MLS.nTokens, 10)
                                                     stateSliderToken.value =
@@ -356,12 +368,25 @@ fun ScreenHome() {
 
                             modifier =
                                 Modifier
-                                    .padding(top = 284.dp)
+                                    .padding(top = (if (config.orientation == Configuration.ORIENTATION_LANDSCAPE) 0 else 284).dp)
                                     .graphicsLayer { alpha = 1.0f - 1.0f * tOpen },
 
-                            style = MaterialTheme.typography.headlineMedium,
+                            style = if (config.orientation == Configuration.ORIENTATION_LANDSCAPE) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
                             color = Color.White
                         )
+
+                        if (isAppearing)
+                            Text(
+                                textNameSelected,
+
+                                modifier =
+                                    Modifier
+                                        .padding(bottom = (if (config.orientation == Configuration.ORIENTATION_LANDSCAPE) 0 else 284).dp)
+                                        .graphicsLayer { alpha = 1.0f * tAppear },
+
+                                style = if (config.orientation == Configuration.ORIENTATION_LANDSCAPE) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
+                                color = Color(colorNameSelected)
+                            )
                     }
 
                     Text(
