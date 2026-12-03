@@ -145,13 +145,15 @@ fun ScreenHome() {
     val  listRollSkins = rememberSaveable { mutableStateListOf<APICSGO.Skin>() }
     val stateRollSkins = rememberLazyListState()
 
-    val   maxSliderToken = rememberSaveable { mutableIntStateOf(max(MLS.nTokens, 10)) }
-    val stateSliderToken = rememberSliderState(
-        value = 10.0f,
+    var   maxSliderToken by rememberSaveable { mutableIntStateOf(max(MLS.nTokens, 10)) }
+    val stateSliderToken = remember(maxSliderToken) {
+        SliderState(
+            value = 10.0f,
 
-        steps = 0,
-        trackRange = 10.0f..maxSliderToken.intValue.toFloat()
-    )
+            steps = 0,
+            trackRange = 10.0f..maxSliderToken.toFloat()
+        )
+    }
 
     Column(Modifier.fillMaxSize()) {
         Column(
@@ -234,11 +236,11 @@ fun ScreenHome() {
                                                      textNameSelected = skin.name
                                                     colorNameSelected = skin.rarity.color.toColorInt().toLong()
 
-                                                    maxSliderToken.intValue = max(MLS.nTokens, 10)
+                                                    maxSliderToken = max(MLS.nTokens, 10)
                                                     stateSliderToken.value =
                                                         stateSliderToken.value.coerceIn(
                                                             10.0f,
-                                                            maxSliderToken.intValue.toFloat()
+                                                            maxSliderToken.toFloat()
                                                         )
 
                                                     model.addSkin(idSkin)
