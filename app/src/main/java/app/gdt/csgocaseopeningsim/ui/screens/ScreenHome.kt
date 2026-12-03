@@ -2,7 +2,10 @@ package app.gdt.csgocaseopeningsim.ui.screens
 
 import kotlin.math.max
 
+import kotlin.time.Duration.Companion.milliseconds
+
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 
 import android.content.res.Configuration
 
@@ -64,10 +67,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
-import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.ui.util.lerp
 
 import coil3.compose.AsyncImagePainter
@@ -108,7 +111,8 @@ fun ScreenHome() {
         targetValue = if (isOpen) 1.0f else 0.0f
     )
 
-    val tRoll by animateFloatAsState(
+    var isFirstRoll by remember { mutableStateOf(true) }
+    val       tRoll by animateFloatAsState(
         animationSpec = tween(
             durationMillis = 480,
             delayMillis = 540,
@@ -119,10 +123,20 @@ fun ScreenHome() {
         targetValue = if (isOpen) 1.0f else 0.0f
     )
 
+    var isAppearing by remember { mutableStateOf(false) }
+    val  tAppear    by animateFloatAsState(
+        animationSpec = tween(
+            durationMillis = if (isAppearing) 1160 else 0,
+            easing = FastOutSlowInEasing
+        ),
+
+        targetValue = if (isAppearing) 1.0f else 0.0f
+    )
+
     val  listRollSkins = remember { mutableStateListOf<APICSGO.Skin>() }
     val stateRollSkins = rememberLazyListState()
 
-    val maxSliderToken = remember { mutableIntStateOf(max(MLS.nTokens, 10)) }
+    val   maxSliderToken = remember { mutableIntStateOf(max(MLS.nTokens, 10)) }
     val stateSliderToken = rememberSliderState(
         value = 10.0f,
 
@@ -220,6 +234,8 @@ fun ScreenHome() {
                                     }
 
                                     scopeRoll.launch {
+                                        isAppearing = false
+
                                         stateRollSkins.scrollToItem(0)
 
                                         stateRollSkins.animateScrollBy(
@@ -227,10 +243,18 @@ fun ScreenHome() {
 
                                             tween(
                                                 durationMillis = 2440,
-                                                delayMillis = 840,
+                                                delayMillis = if (isFirstRoll) 840 else 0,
 
                                                 easing = LinearOutSlowInEasing
-                                            ))
+                                            )
+                                        )
+
+                                        isFirstRoll = false
+
+                                        delay(540.milliseconds)
+
+                                        isAppearing = true
+                                        isRolling = false
                                     }
                                 }
                             ),
@@ -247,9 +271,9 @@ fun ScreenHome() {
                                     .widthIn(max = 308.dp)
                                     .fillMaxSize()
                                     .graphicsLayer {
-                                        val scale = lerp(1.0f, if (config.orientation == Configuration.ORIENTATION_LANDSCAPE) 0.0f else 0.76f, tOpen)
+                                        val scale = lerp(if (config.orientation == Configuration.ORIENTATION_LANDSCAPE) 1.64f else 1.0f, if (config.orientation == Configuration.ORIENTATION_LANDSCAPE) 0.0f else 0.76f, tOpen)
 
-                                        translationY = if (config.orientation == Configuration.ORIENTATION_LANDSCAPE) 0.0f else 384.0f * tOpen
+                                        translationY = if (config.orientation == Configuration.ORIENTATION_LANDSCAPE) -48.0f else 384.0f * tOpen
 
                                         scaleX = scale
                                         scaleY = scale
@@ -262,7 +286,10 @@ fun ScreenHome() {
                                 modifier =
                                     Modifier
                                         .fillMaxWidth()
-                                        .graphicsLayer { translationX = (1.0f - tRoll) * stateRollSkins.layoutInfo.viewportSize.width },
+                                        .graphicsLayer {
+                                            translationX = (1.0f - tRoll) * stateRollSkins.layoutInfo.viewportSize.width
+                                            translationY = if (config.orientation == Configuration.ORIENTATION_LANDSCAPE) -48.0f else 0.0f
+                                        },
 
                                 horizontalArrangement = Arrangement.spacedBy(28.dp),
 
@@ -272,32 +299,41 @@ fun ScreenHome() {
                                     var isLoading by remember { mutableStateOf(false) }
 
                                     Row {
-                                        if (i == 224)
-                                            ImageTrimmed(
-                                                R.drawable.img_test,
-                                                description = skin.name,
+                                        ImageTrimmed(
+                                            skin.image,
+                                            description = skin.name,
 
-                                                modifier = Modifier.size((if (isLoading) 0 else 128).dp),
+                                            modifier =
+                                                Modifier
+                                                    .size((if (isLoading) 0 else 128).dp)
+                                                    .graphicsLayer {
+                                                        if (i == 224) {
+                                                            val scale = 1.0f + (if (config.orientation == Configuration.ORIENTATION_LANDSCAPE) 0.42f else 0.54f) * tAppear
 
-//                                                onState = { state -> isLoading = state !is AsyncImagePainter.State.Success }
-                                            )
-                                        else
-                                            ImageTrimmed(
-                                                skin.image,
-                                                description = skin.name,
+                                                            scaleX = scale
+                                                            scaleY = scale
+                                                        } else alpha = (1.0f - tAppear) * 1.0f
+                                                    },
 
-                                                modifier = Modifier.size((if (isLoading) 0 else 128).dp),
-
-                                                onState = { state -> isLoading = state !is AsyncImagePainter.State.Success }
-                                            )
-
+                                            onState = { state -> isLoading = state !is AsyncImagePainter.State.Success }
+                                        )
 
                                         if (isLoading)
                                             ImageTrimmed(
                                                 R.drawable.img_gun_loading,
                                                 description = "Loading gun...",
 
-                                                modifier = Modifier.size(128.dp)
+                                                modifier =
+                                                    Modifier
+                                                        .size(128.dp)
+                                                        .graphicsLayer {
+                                                            if (i == 224) {
+                                                                val scale = 1.0f + (if (config.orientation == Configuration.ORIENTATION_LANDSCAPE) 0.42f else 0.54f) * tAppear
+
+                                                                scaleX = scale
+                                                                scaleY = scale
+                                                            } else alpha = (1.0f - tAppear) * 1.0f
+                                                        }
                                             )
                                         }
                                 }
@@ -308,7 +344,10 @@ fun ScreenHome() {
                             Box(
                                 Modifier
                                     .size(2.dp, 144.dp)
-                                    .graphicsLayer { alpha = tOpen * 1.0f }
+                                    .graphicsLayer {
+                                        translationY = if (config.orientation == Configuration.ORIENTATION_LANDSCAPE) -48.0f else 0.0f
+                                        alpha = tOpen * (1.0f - tAppear) * 1.0f
+                                    }
                                     .background(Color.White)
                             )
 
@@ -391,7 +430,7 @@ fun ScreenHome() {
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        "Opening crates require an internet connection - ${state.res.err}",
+                        "Opening crates require an internet connection - [${state.res.javaClass.simpleName}] ${state.res.err}",
 
                         modifier = Modifier.padding(horizontal = 18.dp),
 
