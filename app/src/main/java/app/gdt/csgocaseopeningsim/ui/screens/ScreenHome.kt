@@ -378,17 +378,33 @@ fun ScreenHome() {
                         )
 
                         if (isAppearing)
-                            Text(
-                                textNameSelected,
+                            Column(
+                                modifier = Modifier
+                                    .padding(bottom = (if (isLandscape) 0 else 284).dp)
+                                    .fillMaxWidth()
+                                    .graphicsLayer { alpha = 1.0f * tAppear },
 
-                                modifier =
-                                    Modifier
-                                        .padding(bottom = (if (isLandscape) 0 else 284).dp)
-                                        .graphicsLayer { alpha = 1.0f * tAppear },
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(
+                                    "Click to roll again!",
 
-                                style = if (isLandscape) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
-                                color = Color(colorNameSelected)
-                            )
+                                    style = if (isLandscape) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
+                                    textAlign = TextAlign.Center,
+
+                                    color = Color.White
+                                )
+
+                                Text(
+                                    textNameSelected,
+
+                                    style = if (isLandscape) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
+                                    textAlign = TextAlign.Center,
+
+                                    color = Color(colorNameSelected)
+                                )
+                            }
                     }
 
                     Text(
